@@ -20,7 +20,7 @@ body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:var(--paper);co
 .upload-btn:hover{background:#242b36}.secondary-btn:hover{background:var(--pale);border-color:#f4d4ad}
 .admin-only{display:none}.admin-mode .admin-only{display:inline-flex}
 main{padding:30px clamp(22px,4vw,64px) 60px;max-width:1540px;margin:auto}
-.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:24px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:24px}
 .metrics article{background:linear-gradient(140deg,#fff 70%,#fffaf5);padding:22px 25px;min-height:112px;border:1px solid var(--line);border-radius:20px}
 .metrics strong{display:block;font-size:2.4rem;line-height:1;font-weight:650;letter-spacing:-.05em;margin-bottom:13px}
 .metrics span{color:var(--muted);font-weight:600;font-size:.92rem}
@@ -70,6 +70,7 @@ body.presentation{background:#fffaf5}body.presentation .topbar{position:relative
 .ps-institutional-cover{position:relative;width:100%;height:100%}.ps-cover-title{position:absolute;left:7.5%;top:41%;width:34%;margin:0;color:#0b315d;font-size:clamp(1.25rem,2.45vw,2.7rem);line-height:1.08;letter-spacing:-.025em;font-weight:750;text-transform:uppercase}
 
 /* Prototipo 5: tipografía optimizada para lectura en pantalla y exportación 16:9 */
+.ps-kpis{grid-template-columns:repeat(3,1fr)}
 .ps-brand-text{font-size:clamp(.74rem,.88vw,.94rem)}
 .ps-footer{font-size:clamp(.68rem,.78vw,.8rem);padding-top:10px}
 .ps-cover-title{font-size:clamp(1.8rem,3vw,3.35rem);line-height:1.06;width:38%}
@@ -121,7 +122,6 @@ body.presentation{background:#fffaf5}body.presentation .topbar{position:relative
       <article><strong id="totalMetric">14</strong><span>Total proyectos</span></article>
       <article><strong id="activeMetric" class="green">7</strong><span>En curso</span></article>
       <article><strong id="alertMetric" class="red">4</strong><span>Requieren atención</span></article>
-      <article><strong id="missingMetric" class="gray">2</strong><span>Sin información</span></article>
     </section>
 
     <section class="toolbar">
@@ -360,9 +360,9 @@ function buildPresentationSlide(index){
   const visible=presentationProjects();
   if(index===0)return `<div class="ps-institutional-cover"><img class="ps-template-full" src="./assets/portada-institucional.png" alt="Portada institucional INVÍAS"><h2 class="ps-cover-title">Seguimiento actividades estratégicas DTE</h2></div>`;
   if(index===1){
-    const active=visible.filter(p=>p.status==='En curso').length,attention=visible.filter(p=>['Bloqueado','Pendiente'].includes(p.status)).length,missing=visible.filter(p=>p.status==='Sin información').length;
+    const active=visible.filter(p=>p.status==='En curso').length,attention=visible.filter(p=>['Bloqueado','Pendiente'].includes(p.status)).length;
     const decisions=visible.filter(p=>hasData(p.decision));
-    return `<article class="ps-summary"><div class="ps-title">Estado del portafolio</div><div class="ps-subtitle">Resumen ejecutivo · corte al ${esc(visible[0]?.cutoff||'20 nov 2026')}</div><div class="ps-kpis"><div class="ps-kpi"><span>Actividades</span><strong>${visible.length}</strong></div><div class="ps-kpi"><span>En curso</span><strong>${active}</strong></div><div class="ps-kpi"><span>Requieren atención</span><strong>${attention}</strong></div><div class="ps-kpi"><span>Sin información</span><strong>${missing}</strong></div></div><div class="ps-summary-grid"><section class="ps-card"><h3>Actividades y estado</h3><div class="ps-portfolio-list">${visible.map(p=>`<div class="ps-portfolio-row"><b>${esc(p.name)}</b><span class="ps-pill ${slugStatus(p.status)}">${esc(p.status)}</span></div>`).join('')}</div></section><section class="ps-card"><h3>Decisiones prioritarias</h3>${decisions.length?decisions.slice(0,4).map(p=>`<div class="ps-decision"><b>${esc(p.name)}</b><br>${esc(p.decision)}</div>`).join(''):'<p>Sin decisiones registradas.</p>'}${decisions.length>4?`<p style="font-size:.65rem;color:#687386">${decisions.length-4} decisiones adicionales se presentan en las fichas de actividad.</p>`:''}</section></div>${presentationBrandFooter()}</article>`;
+    return `<article class="ps-summary"><div class="ps-title">Estado del portafolio</div><div class="ps-subtitle">Resumen ejecutivo · corte al ${esc(visible[0]?.cutoff||'20 nov 2026')}</div><div class="ps-kpis"><div class="ps-kpi"><span>Actividades</span><strong>${visible.length}</strong></div><div class="ps-kpi"><span>En curso</span><strong>${active}</strong></div><div class="ps-kpi"><span>Requieren atención</span><strong>${attention}</strong></div></div><div class="ps-summary-grid"><section class="ps-card"><h3>Actividades y estado</h3><div class="ps-portfolio-list">${visible.map(p=>`<div class="ps-portfolio-row"><b>${esc(p.name)}</b><span class="ps-pill ${slugStatus(p.status)}">${esc(p.status)}</span></div>`).join('')}</div></section><section class="ps-card"><h3>Decisiones prioritarias</h3>${decisions.length?decisions.slice(0,4).map(p=>`<div class="ps-decision"><b>${esc(p.name)}</b><br>${esc(p.decision)}</div>`).join(''):'<p>Sin decisiones registradas.</p>'}${decisions.length>4?`<p style="font-size:.65rem;color:#687386">${decisions.length-4} decisiones adicionales se presentan en las fichas de actividad.</p>`:''}</section></div>${presentationBrandFooter()}</article>`;
   }
   if(index===visible.length+2)return `<img class="ps-template-full" src="./assets/cierre-institucional.png" alt="Cierre institucional INVÍAS">`;
   const p=visible[index-2],c=coverage(p),territorial=[p.department,p.municipalities,p.tramo].filter(hasData).join(' · ');
@@ -429,7 +429,6 @@ function updateMetrics(){
   document.querySelector('#totalMetric').textContent=projects.length;
   document.querySelector('#activeMetric').textContent=projects.filter(p=>p.status==='En curso').length;
   document.querySelector('#alertMetric').textContent=projects.filter(p=>['Bloqueado','Pendiente'].includes(p.status)).length;
-  document.querySelector('#missingMetric').textContent=projects.filter(p=>p.status==='Sin información').length;
 }
 
 function showToast(message){const t=document.querySelector('#toast');t.textContent=message;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}
