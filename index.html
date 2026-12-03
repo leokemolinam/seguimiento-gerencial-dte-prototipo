@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Seguimiento gerencial DTE · Prototipo 7</title>
+  <title>Seguimiento gerencial DTE · Prototipo 8</title>
   <meta name="description" content="Tablero interactivo para consultar el avance de proyectos estratégicos DTE." />
   <style>
 :root{--ink:#111722;--muted:#767a81;--paper:#fff;--white:#fff;--orange:#ee8d1b;--red:#a52d30;--green:#347347;--blue:#355f88;--gray:#7a7e84;--line:#e9e9e9;--pale:#fff5e9;--soft:#fafafa}
@@ -71,6 +71,19 @@ body.presentation{background:#fffaf5}body.presentation .topbar{position:relative
 
 /* Prototipo 5: tipografía optimizada para lectura en pantalla y exportación 16:9 */
 .ps-kpis{grid-template-columns:repeat(3,1fr)}
+.ps-executive-subtitle{margin-top:2.4%;color:#b36d18;font-size:clamp(.68rem,.9vw,.94rem);font-weight:750;text-transform:uppercase;letter-spacing:.12em}
+.ps-project-grid.ps-sketch-grid{grid-template-columns:1.08fr .92fr;gap:2.3%;height:67%;margin-top:4.2%}
+.ps-sketch-card{display:grid;grid-template-rows:auto minmax(0,1.25fr) auto minmax(0,.8fr) auto minmax(0,.9fr);gap:1.3%;padding:4.2% 5%}
+.ps-sketch-card p{overflow:hidden;margin:0;font-size:clamp(.72rem,1.02vw,1.05rem);line-height:1.38}
+.ps-sketch-card .ps-label{margin:0;padding-top:1%;font-size:clamp(.62rem,.79vw,.82rem)}
+.ps-sketch-card .ps-risk{padding:3.2%;margin-top:0}
+.ps-map-card{position:relative;padding:4%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(145deg,#f8fbfd,#eef5f8);overflow:hidden}
+.ps-map-card h3{position:absolute;left:6%;top:5%;margin:0;color:#173c6b;font-size:clamp(.86rem,1.15vw,1.2rem)}
+.ps-map-card svg{width:73%;height:73%;filter:drop-shadow(0 12px 16px rgba(11,79,148,.14))}
+.ps-map-card .map-shape{fill:#dcecf3;stroke:#0b4f94;stroke-width:3}
+.ps-map-card .map-route{fill:none;stroke:#ee8d1b;stroke-width:4;stroke-linecap:round;stroke-dasharray:7 7}
+.ps-map-card .map-marker{fill:#ee8d1b;stroke:#fff;stroke-width:4}
+.ps-map-caption{position:absolute;bottom:6%;left:7%;right:7%;text-align:center;color:#687386;font-size:clamp(.62rem,.8vw,.84rem);line-height:1.35}
 .ps-brand-text{font-size:clamp(.74rem,.88vw,.94rem)}
 .ps-footer{font-size:clamp(.68rem,.78vw,.8rem);padding-top:10px}
 .ps-cover-title{font-size:clamp(1.8rem,3vw,3.35rem);line-height:1.06;width:38%}
@@ -107,7 +120,7 @@ body.presentation{background:#fffaf5}body.presentation .topbar{position:relative
   <header class="topbar">
     <div class="brand-mark">DTE</div>
     <div>
-      <p class="eyebrow">Dirección Técnica y de Estructuración · Prototipo 7</p>
+      <p class="eyebrow">Dirección Técnica y de Estructuración · Prototipo 8</p>
       <h1>Seguimiento de proyectos estratégicos</h1>
     </div>
     <div class="header-actions">
@@ -366,7 +379,7 @@ function buildPresentationSlide(index){
   }
   if(index===visible.length+2)return `<img class="ps-template-full" src="./assets/cierre-institucional.png" alt="Cierre institucional INVÍAS">`;
   const p=visible[index-2],c=coverage(p),territorial=[p.department,p.municipalities,p.tramo].filter(hasData).join(' · ');
-  return `<article class="ps-project"><div class="ps-project-head"><div><h2>${esc(p.name)}</h2><p>${esc(p.projectId||'Actividad estratégica')} · ${esc(p.owner)}</p><span class="ps-pill ${slugStatus(p.status)}">${esc(p.status)}</span></div><div class="ps-score"><strong>${advanceText(p)}</strong><span>Avance reportado</span></div></div><div class="ps-project-grid"><section class="ps-project-card"><h3>Estado ejecutivo</h3><div class="ps-label">Fase actual</div><p>${esc(p.phase)}</p><div class="ps-label">Estado actual</div><p>${esc(p.current)}</p><div class="ps-label">Meta a 31 de Dic</div><p>${esc(p.goal)}</p><div class="ps-label">Ubicación</div><p>${esc(territorial||'Pendiente de diligenciar')}</p><div class="ps-label">Compromiso</div><p class="ps-highlight">${esc(p.commitment||p.next)}</p></section><section class="ps-project-card"><h3>Alertas para decisión</h3><div class="ps-label">Riesgo o bloqueo</div><p class="ps-highlight ps-risk">${esc(p.risk)}</p><div class="ps-label">Decisión requerida</div><p>${hasData(p.decision)?esc(p.decision):'Sin decisión registrada'}</p><div class="ps-label">Cifra principal</div><p><b>${esc(p.quantity)}</b></p><div class="ps-label">Responsable</div><p>${esc(p.owner)}</p><div class="ps-label">Fuente</div><p>${esc(p.source||'Matriz de seguimiento DTE 2026')}</p></section></div>${presentationBrandFooter(`Actividad ${index-1} de ${visible.length}`)}</article>`;
+  return `<article class="ps-project"><div class="ps-project-head"><div><h2>${esc(p.name)}</h2><p>${esc(p.owner)}</p><div class="ps-executive-subtitle">Informe ejecutivo</div></div><div class="ps-score"><strong>${advanceText(p)}</strong><span>Avance reportado</span></div></div><div class="ps-project-grid ps-sketch-grid"><section class="ps-project-card ps-sketch-card"><div class="ps-label">Estado actual</div><p>${esc(p.current)}</p><div class="ps-label">Meta a 31 de diciembre</div><p>${esc(p.goal)}</p><div class="ps-label">Riesgo o bloqueo</div><p class="ps-highlight ps-risk">${esc(p.risk)}</p></section><section class="ps-project-card ps-map-card"><h3>Ubicación del proyecto</h3><svg viewBox="0 0 360 470" role="img" aria-label="Mapa provisional de Colombia"><path class="map-shape" d="M190 18l38 31 35 9 18 35-9 30 18 33-18 42 14 43-24 28-3 42-31 25-16 49-33 42-30-18-15-37-36-25-7-48-28-39 12-42-20-45 25-33-4-44 34-31 14-43 37-20 18-40z"/><path class="map-route" d="M177 94c-22 42-8 75 18 102 25 27 30 64 5 101-17 25-27 50-20 83"/><circle class="map-marker" cx="194" cy="198" r="10"/></svg><div class="ps-map-caption">${esc(territorial||p.department||'Mapa provisional · ubicación por definir')}</div></section></div>${presentationBrandFooter(`Actividad ${index-1} de ${visible.length}`)}</article>`;
 }
 function renderPresentation(){
   const total=presentationSlideCount();presentationIndex=Math.max(0,Math.min(presentationIndex,total-1));
