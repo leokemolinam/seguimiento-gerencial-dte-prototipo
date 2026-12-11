@@ -184,6 +184,16 @@ body.presentation{background:#fffaf5}body.presentation .topbar{position:relative
   .presentation-slide:not(.ps-exporting) :is(.ps-portfolio-list .ps-portfolio-row,.ps-decision){font-size:.75rem}
   .presentation-slide:not(.ps-exporting) .ps-portfolio-list .ps-pill{font-size:.64rem}
 }
+.ps-image-trigger{display:block;width:100%;height:100%;min-height:0;padding:0;border:0;border-radius:10px;background:transparent;cursor:zoom-in}
+.ps-image-trigger:focus-visible{outline:3px solid #0b4f94;outline-offset:2px}
+.ps-image-dialog{width:min(94vw,1500px);max-width:none;max-height:92dvh;padding:0;border:0;border-radius:14px;background:#fff;color:#173c6b}
+.ps-image-dialog::backdrop{background:rgba(8,21,37,.85)}
+.ps-image-view{display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-height:92dvh;padding:clamp(10px,2vw,22px);gap:10px}
+.ps-image-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ps-image-header h2{margin:0;font-size:clamp(.95rem,2vw,1.4rem)}
+.ps-image-header button{border:1px solid #d9dee5;border-radius:20px;background:#fff;padding:7px 12px;font:inherit;color:#173c6b;cursor:pointer}
+.ps-image-full{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
+.ps-image-description{margin:0;text-align:center;font-size:.8rem;color:#526279}
 </style>
 </head>
 <body>
@@ -258,6 +268,16 @@ body.presentation{background:#fffaf5}body.presentation .topbar{position:relative
       <button id="presentationExportPdf" class="primary" type="button">Exportar PDF</button>
       <button id="presentationClose" type="button">Salir</button>
     </nav>
+    <dialog id="presentationImageDialog" class="ps-image-dialog" aria-labelledby="presentationImageTitle">
+      <div class="ps-image-view">
+        <div class="ps-image-header">
+          <h2 id="presentationImageTitle">Vista ampliada</h2>
+          <button id="presentationImageClose" type="button" autofocus>Cerrar</button>
+        </div>
+        <img id="presentationImageFull" class="ps-image-full" alt="">
+        <p id="presentationImageDescription" class="ps-image-description"></p>
+      </div>
+    </dialog>
   </section>
 
   <div id="toast" class="toast" role="status"></div>
@@ -519,7 +539,7 @@ function buildPresentationSlide(index){
   const p=visible[index-2];
   const map=projectMaps[p.projectId];
   const showMapPanel=Boolean(map?.src);
-  const mapMarkup=map?`<img class="ps-project-map" src="${map.src}" alt="${esc(map.alt)}"><div class="ps-map-caption">${esc(map.caption)}</div>`:'';
+  const mapMarkup=map?`<button type="button" class="ps-image-trigger" aria-label="Ampliar: ${esc(map.alt)}" title="Ampliar imagen"><img class="ps-project-map" src="${map.src}" alt="${esc(map.alt)}"></button><div class="ps-map-caption">${esc(map.caption)}</div>`:'';
   return `<article class="ps-project"><div class="ps-project-head"><div><h2>${esc(presentationTitles[p.projectId] || p.name)}</h2><p>${esc(p.owner)}</p><div class="ps-executive-subtitle">Informe ejecutivo</div></div><div class="ps-score"><strong>${advanceText(p)}</strong><span>Avance reportado</span></div></div><div class="ps-project-grid ps-sketch-grid${showMapPanel ? '' : ' ps-without-map'}"><section class="ps-project-card ps-sketch-card"><div class="ps-label">Estado actual</div><p>${esc(p.comment && executiveUpdates[p.projectId] ? executiveUpdates[p.projectId] : p.current)}</p><div class="ps-label">Meta a 31 de diciembre</div><p>${esc(p.goal)}</p><div class="ps-label">Riesgo o bloqueo</div><p class="ps-highlight ps-risk">${esc(p.projectId === 'DTE-010' ? altillanuraSlideRisk : p.risk)}</p></section>${showMapPanel ? `<section class="ps-project-card ps-map-card"><h3>${esc(map?.heading || 'Ubicación del proyecto')}</h3>${mapMarkup}</section>` : ''}</div>${presentationBrandFooter(`Actividad ${index-1} de ${visible.length}`)}</article>`;
 }
 function renderPresentation(){
@@ -646,7 +666,24 @@ document.querySelector('#presentationClose').addEventListener('click',closePrese
 document.querySelector('#presentationFullscreen').addEventListener('click',()=>document.querySelector('#presentationShell').requestFullscreen?.());
 document.querySelector('#presentationExport').addEventListener('click',exportPortfolioPpt);
 document.querySelector('#presentationExportPdf').addEventListener('click',exportPortfolioPdf);
-document.addEventListener('keydown',e=>{if(!document.querySelector('#presentationShell').classList.contains('open'))return;if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();if(presentationIndex<presentationSlideCount()-1){presentationIndex++;renderPresentation()}}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();if(presentationIndex>0){presentationIndex--;renderPresentation()}}else if(e.key==='Escape'&&!document.fullscreenElement)closePresentation()});
+const presentationImageDialog=document.querySelector('#presentationImageDialog');
+const presentationImageFull=document.querySelector('#presentationImageFull');
+document.querySelector('#presentationSlide').addEventListener('click',event=>{
+  const trigger=event.target.closest('.ps-image-trigger');
+  if(!trigger)return;
+  const image=trigger.querySelector('img');
+  const card=trigger.closest('.ps-map-card');
+  presentationImageFull.src=image.currentSrc || image.src;
+  presentationImageFull.alt=image.alt;
+  document.querySelector('#presentationImageTitle').textContent=image.alt;
+  document.querySelector('#presentationImageDescription').textContent=card.querySelector('.ps-map-caption').textContent;
+  presentationImageDialog.showModal();
+});
+document.querySelector('#presentationImageClose').addEventListener('click',()=>presentationImageDialog.close());
+presentationImageDialog.addEventListener('click',event=>{
+  if(event.target===presentationImageDialog)presentationImageDialog.close();
+});
+document.addEventListener('keydown',e=>{if(presentationImageDialog.open||e.target.closest?.('.ps-image-trigger')&&e.key===' ')return;if(!document.querySelector('#presentationShell').classList.contains('open'))return;if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();if(presentationIndex<presentationSlideCount()-1){presentationIndex++;renderPresentation()}}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();if(presentationIndex>0){presentationIndex--;renderPresentation()}}else if(e.key==='Escape'&&!document.fullscreenElement)closePresentation()});
 document.querySelector('#closeDetail').addEventListener('click',()=>document.querySelector('#detailPanel').classList.remove('open'));
 updateMetrics();renderList();renderDetail();
 
