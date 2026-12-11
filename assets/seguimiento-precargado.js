@@ -63,7 +63,7 @@ window.dteInitialProjects = [
     "owner": "Dagoberto Cabrales- Jhoen - Carlos Hernán García.",
     "status": "En curso",
     "phase": "Por desagregar",
-    "progress": 20,
+    "progress": null,
     "current": "1. Programa en proceso de estructuración.\n2. Se esta definiendo el modelo de operación y se creo formulario para recopilacion de información.\n3. Elaboración metodologia para priorizar corredores.\n4. Se estan revisando las BD de estudios y diseños del Invias y Entes territoriales.",
     "next": "Validar el alcance y desagregar Caminos del Tigre en proyectos y compromisos.",
     "goal": "Lanzar el Programa con el Vbo. de la Ministra de Transporte.",
