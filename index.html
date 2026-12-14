@@ -141,6 +141,7 @@ body.presentation{background:#fffaf5}body.presentation .topbar{position:relative
 .ps-sketch-card .ps-label{font-size:1.13cqw;padding:0;margin:0}
 .ps-sketch-card p{flex-shrink:0;overflow:visible;font-size:1.36cqw;line-height:1.3;margin:0 0 .72cqw;white-space:pre-line;overflow-wrap:anywhere}
 .ps-sketch-card .ps-risk{padding:.7cqw .95cqw;margin:0}
+.ps-sketch-card .ps-finished{align-self:flex-start;margin:.4em 0 0;padding:.45em .8em;border-radius:12px;background:#e6f4ec;color:#17603b;font-weight:700}
 .ps-map-card{
   display:grid;grid-template-rows:auto minmax(0,1fr) auto;
   align-items:stretch;justify-content:stretch;justify-items:stretch;gap:.65cqw;
@@ -540,7 +541,10 @@ function buildPresentationSlide(index){
   const map=projectMaps[p.projectId];
   const showMapPanel=Boolean(map?.src);
   const mapMarkup=map?`<button type="button" class="ps-image-trigger" aria-label="Ampliar: ${esc(map.alt)}" title="Ampliar imagen"><img class="ps-project-map" src="${map.src}" alt="${esc(map.alt)}"></button><div class="ps-map-caption">${esc(map.caption)}</div>`:'';
-  return `<article class="ps-project"><div class="ps-project-head"><div><h2>${esc(presentationTitles[p.projectId] || p.name)}</h2><p>${esc(p.owner)}</p><div class="ps-executive-subtitle">Informe ejecutivo</div></div><div class="ps-score"><strong>${advanceText(p)}</strong><span>Avance reportado</span></div></div><div class="ps-project-grid ps-sketch-grid${showMapPanel ? '' : ' ps-without-map'}"><section class="ps-project-card ps-sketch-card"><div class="ps-label">Estado actual</div><p>${esc(p.comment && executiveUpdates[p.projectId] ? executiveUpdates[p.projectId] : p.current)}</p><div class="ps-label">Meta a 31 de diciembre</div><p>${esc(p.goal)}</p><div class="ps-label">Riesgo o bloqueo</div><p class="ps-highlight ps-risk">${esc(p.projectId === 'DTE-010' ? altillanuraSlideRisk : p.risk)}</p></section>${showMapPanel ? `<section class="ps-project-card ps-map-card"><h3>${esc(map?.heading || 'Ubicación del proyecto')}</h3>${mapMarkup}</section>` : ''}</div>${presentationBrandFooter(`Actividad ${index-1} de ${visible.length}`)}</article>`;
+  const closeout = slugStatus(p.status.trim()) === 'terminado'
+    ? '<p class="ps-finished">Tarea finalizada</p>'
+    : `<div class="ps-label">Riesgo o bloqueo</div><p class="ps-highlight ps-risk">${esc(p.projectId === 'DTE-010' ? altillanuraSlideRisk : p.risk)}</p>`;
+  return `<article class="ps-project"><div class="ps-project-head"><div><h2>${esc(presentationTitles[p.projectId] || p.name)}</h2><p>${esc(p.owner)}</p><div class="ps-executive-subtitle">Informe ejecutivo</div></div><div class="ps-score"><strong>${advanceText(p)}</strong><span>Avance reportado</span></div></div><div class="ps-project-grid ps-sketch-grid${showMapPanel ? '' : ' ps-without-map'}"><section class="ps-project-card ps-sketch-card"><div class="ps-label">Estado actual</div><p>${esc(p.comment && executiveUpdates[p.projectId] ? executiveUpdates[p.projectId] : p.current)}</p><div class="ps-label">Meta a 31 de diciembre</div><p>${esc(p.goal)}</p>${closeout}</section>${showMapPanel ? `<section class="ps-project-card ps-map-card"><h3>${esc(map?.heading || 'Ubicación del proyecto')}</h3>${mapMarkup}</section>` : ''}</div>${presentationBrandFooter(`Actividad ${index-1} de ${visible.length}`)}</article>`;
 }
 function renderPresentation(){
   const total=presentationSlideCount();presentationIndex=Math.max(0,Math.min(presentationIndex,total-1));
