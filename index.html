@@ -142,6 +142,9 @@ body.presentation{background:#fffaf5}body.presentation .topbar{position:relative
 .ps-sketch-card p{flex-shrink:0;overflow:visible;font-size:1.36cqw;line-height:1.3;margin:0 0 .72cqw;white-space:pre-line;overflow-wrap:anywhere}
 .ps-sketch-card .ps-risk{padding:.7cqw .95cqw;margin:0}
 .ps-sketch-card .ps-finished{align-self:flex-start;margin:.4em 0 0;padding:.45em .8em;border-radius:12px;background:#e6f4ec;color:#17603b;font-weight:700}
+.ps-sketch-card p:not(.ps-finished){font-size:var(--ps-body-size,1.36cqw)}
+.ps-sketch-card .ps-risk-clear{background:#e6f4ec;border-left-color:#257149;color:#17603b}
+.ps-sketch-card .ps-risk-watch{background:#fff3e4;border-left-color:#b36d18;color:#68400f}
 .ps-map-card{
   display:grid;grid-template-rows:auto minmax(0,1fr) auto;
   align-items:stretch;justify-content:stretch;justify-items:stretch;gap:.65cqw;
@@ -175,6 +178,7 @@ body.presentation{background:#fffaf5}body.presentation .topbar{position:relative
   .presentation-slide:not(.ps-exporting) .ps-score strong{font-size:1.35rem}
   .presentation-slide:not(.ps-exporting) .ps-score span{font-size:.62rem}
   .presentation-slide:not(.ps-exporting) :is(.ps-sketch-card p,.ps-card h3,.ps-map-card h3){font-size:.94rem}
+  .presentation-slide:not(.ps-exporting) .ps-sketch-card p:not(.ps-finished){font-size:.94rem}
   .presentation-slide:not(.ps-exporting) .ps-sketch-card{gap:5px}
   .presentation-slide:not(.ps-exporting) .ps-sketch-card p{margin-bottom:7px}
   .presentation-slide:not(.ps-exporting) :is(.ps-sketch-card .ps-label,.ps-map-caption,.ps-footer,.ps-kpi span){font-size:.69rem}
@@ -337,16 +341,25 @@ const presentationTitles = {
   'DTE-014':"Colombia–La Uribe: trámite ante la ANLA",
 };
 
-const executiveUpdates = {
-  'DTE-003':'Se prepara el modelo de operación y la metodología de priorización de corredores. Se habilitó un formulario para recopilar información.',
-  'DTE-004':'Se solicitó a las gobernaciones priorizar proyectos dentro de un universo aproximado de 67. Se recibieron algunas respuestas y quedan otras pendientes.',
-  'DTE-007':'La consulta previa está suspendida. Se realizó una reunión con las comunidades y está pendiente confirmar si permite reactivar los talleres.',
-  'DTE-009':'El reporte indica que no se prevén entregas en diciembre. Para el tramo 4 se contemplan 7 km de productos de Fase III, con puntos críticos pendientes de precisar. El tramo 5 requiere trabajos adicionales.',
-  'DTE-010':'La DTE lidera la revisión de estudios y diseños y evalúa un posible convenio con la Escuela de Ingeniería.',
-  'DTE-011':'Se solicitó a ENTerritorio información sobre estudios de Uribe–Papaneme–Alto de las Cruces. La DTE debe coordinar con la Gobernación la gestión del sector Las Cruces–Colombia.'
-};
+const noRiskReported = new Set([
+  '', '-', '–', '—', 'sin bloqueo', 'sin bloqueo explícito', 'sin bloqueo registrado',
+  'sin bloqueo reportado', 'sin información', 'información faltante',
+  'información operativa insuficiente', 'registro incompleto', 'no informa avance ejecutado',
+  'no aplica'
+]);
 
-const altillanuraSlideRisk = 'Puerto Gaitán–Arimena: demoras de pago, compensación ambiental sin recursos y bloqueos.\nArimena–El Viento: restricciones de seguridad, cierres por invierno y tala pendiente.\nJuriepe–Puerto Carreño: restricciones de seguridad y carga, y cuatro predios pendientes de adjudicación.';
+function slideRisk(project){
+  const status = slugStatus(project.status.trim());
+  if(status === 'terminado')return '<p class="ps-finished">Tarea finalizada</p>';
+  const risk = String(project.risk ?? '').trim();
+  const missing = noRiskReported.has(risk.toLocaleLowerCase('es').replace(/[.]+$/, ''));
+  const blocked = status === 'bloqueado';
+  const message = missing
+    ? (blocked ? 'Bloqueado. Motivo pendiente de registrar.' : 'Sin bloqueo reportado')
+    : risk;
+  const tone = blocked ? '' : missing ? ' ps-risk-clear' : ' ps-risk-watch';
+  return `<div class="ps-label">Riesgo o bloqueo</div><p class="ps-highlight ps-risk${tone}">${esc(message)}</p>`;
+}
 
 const adminMode=new URLSearchParams(location.search).get('admin')==='1';
 document.body.classList.toggle('admin-mode',adminMode);
@@ -541,14 +554,22 @@ function buildPresentationSlide(index){
   const map=projectMaps[p.projectId];
   const showMapPanel=Boolean(map?.src);
   const mapMarkup=map?`<button type="button" class="ps-image-trigger" aria-label="Ampliar: ${esc(map.alt)}" title="Ampliar imagen"><img class="ps-project-map" src="${map.src}" alt="${esc(map.alt)}"></button><div class="ps-map-caption">${esc(map.caption)}</div>`:'';
-  const closeout = slugStatus(p.status.trim()) === 'terminado'
-    ? '<p class="ps-finished">Tarea finalizada</p>'
-    : `<div class="ps-label">Riesgo o bloqueo</div><p class="ps-highlight ps-risk">${esc(p.projectId === 'DTE-010' ? altillanuraSlideRisk : p.risk)}</p>`;
-  return `<article class="ps-project"><div class="ps-project-head"><div><h2>${esc(presentationTitles[p.projectId] || p.name)}</h2><p>${esc(p.owner)}</p><div class="ps-executive-subtitle">Informe ejecutivo</div></div><div class="ps-score"><strong>${advanceText(p)}</strong><span>Avance reportado</span></div></div><div class="ps-project-grid ps-sketch-grid${showMapPanel ? '' : ' ps-without-map'}"><section class="ps-project-card ps-sketch-card"><div class="ps-label">Estado actual</div><p>${esc(p.comment && executiveUpdates[p.projectId] ? executiveUpdates[p.projectId] : p.current)}</p><div class="ps-label">Meta a 31 de diciembre</div><p>${esc(p.goal)}</p>${closeout}</section>${showMapPanel ? `<section class="ps-project-card ps-map-card"><h3>${esc(map?.heading || 'Ubicación del proyecto')}</h3>${mapMarkup}</section>` : ''}</div>${presentationBrandFooter(`Actividad ${index-1} de ${visible.length}`)}</article>`;
+  return `<article class="ps-project"><div class="ps-project-head"><div><h2>${esc(presentationTitles[p.projectId] || p.name)}</h2><p>${esc(p.owner)}</p><div class="ps-executive-subtitle">Informe ejecutivo</div></div><div class="ps-score"><strong>${advanceText(p)}</strong><span>Avance reportado</span></div></div><div class="ps-project-grid ps-sketch-grid${showMapPanel ? '' : ' ps-without-map'}"><section class="ps-project-card ps-sketch-card"><div class="ps-label">Estado actual</div><p>${esc(p.current || 'Sin estado registrado.')}</p><div class="ps-label">Meta a 31 de diciembre</div><p>${esc(p.goal || 'Sin meta registrada.')}</p>${slideRisk(p)}</section>${showMapPanel ? `<section class="ps-project-card ps-map-card"><h3>${esc(map?.heading || 'Ubicación del proyecto')}</h3>${mapMarkup}</section>` : ''}</div>${presentationBrandFooter(`Actividad ${index-1} de ${visible.length}`)}</article>`;
+}
+function fitPresentationText(){
+  const slide = document.querySelector('#presentationSlide');
+  const card = slide.querySelector('.ps-sketch-card');
+  if(!card || !slide.clientWidth)return;
+  card.style.removeProperty('--ps-body-size');
+  if(matchMedia('(max-width: 700px)').matches && !slide.classList.contains('ps-exporting'))return;
+  for(let size = 132; size >= 88 && card.scrollHeight > card.clientHeight + 2; size -= 4){
+    card.style.setProperty('--ps-body-size', `${size / 100}cqw`);
+  }
 }
 function renderPresentation(){
   const total=presentationSlideCount();presentationIndex=Math.max(0,Math.min(presentationIndex,total-1));
   document.querySelector('#presentationSlide').innerHTML=buildPresentationSlide(presentationIndex);
+  fitPresentationText();
   document.querySelector('#presentationStage').scrollTop=0;
   document.querySelector('#presentationCounter').textContent=`${presentationIndex+1} / ${total}`;
   document.querySelector('#presentationPrev').disabled=presentationIndex===0;
@@ -608,6 +629,7 @@ async function exportPortfolioPdf(){
 }
 
 function updateMetrics(){
+  document.querySelector('#presentationToggle').disabled = !projects.length;
   document.querySelector('#totalMetric').textContent=projects.length;
   document.querySelector('#activeMetric').textContent=projects.filter(p=>p.status==='En curso').length;
   document.querySelector('#alertMetric').textContent=projects.filter(p=>['Bloqueado','Pendiente'].includes(p.status)).length;
@@ -631,7 +653,8 @@ document.querySelector('#excelInput').addEventListener('change',async e=>{
       current:r['Estado actual']||r.ESTADO_ACTUAL||'Sin estado registrado.',next:r['Próxima actividad']||r.PROXIMA_ACTIVIDAD||'Por definir',goal:r['Meta diciembre de 2026']||r.META||'Sin meta registrada.',
       quantity:[r.CANTIDAD_META,r.UNIDAD].filter(Boolean).join(' ')||r['Información complementaria']||(r['Longitud (km)']?`${r['Longitud (km)']} km`:'Por definir'),risk:r['Alertas']||r.DESCRIPCION_BLOQUEO||r.OBSERVACIONES||'Sin bloqueo registrado.',
       projectId:r.ID_PROYECTO||`DTE-${String(i+1).padStart(3,'0')}`,department:r.Departamento,municipalities:r.Municipios,tramo:r.Tramo,length:r['Longitud (km)'],intervention:r['Tipo de intervención'],routeStep:r['Paso de la ruta'],dependency:r['Dependencia responsable'],contracts:r['Contratos asociados'],value:r['Valor (millones $)'],physicalExec:(r['Avance físico ejecutado']===''||r['Avance físico ejecutado']==null)?'':Number(r['Avance físico ejecutado']),physicalPlan:(r['Avance físico programado']===''||r['Avance físico programado']==null)?'':Number(r['Avance físico programado']),financial:(r['Avance financiero']===''||r['Avance financiero']==null)?'':Number(r['Avance financiero']),studies:r['Estudios y diseños'],cutoff:r['Fecha de corte']||'',source:r['Fuente de la información'],decision:r['Decisión requerida'],review:r['Revisión de la información'],
-      commitment:(commitments.find(c=>c.ID_PROYECTO===r.ID_PROYECTO)||{})['Compromiso']||r['Próxima actividad']||'',commitmentStatus:(commitments.find(c=>c.ID_PROYECTO===r.ID_PROYECTO)||{})['Estado']||''
+      comment:r.Comentarios||'',
+      commitment:(commitments.find(c=>c.ID_PROYECTO===r.ID_PROYECTO)||{})['Compromiso']||r.Compromiso||r['Próxima actividad']||'',commitmentStatus:(commitments.find(c=>c.ID_PROYECTO===r.ID_PROYECTO)||{})['Estado']||r['Estado del compromiso']||''
     }));
     if(!mapped.length)throw new Error('No se encontraron columnas reconocibles');
     projects=mapped;selectedId=projects[0].id;updateMetrics();renderList();renderDetail();
@@ -641,26 +664,10 @@ document.querySelector('#excelInput').addEventListener('change',async e=>{
   }catch(err){showToast(`No se pudo leer el archivo: ${err.message}`)}
 });
 
-async function loadBundledWorkbook(){
-  try{
-    const response=await fetch('./assets/Seguimiento_14_Actividades_Prototipo_7.xlsx',{cache:'no-store'});
-    if(!response.ok)throw new Error(`HTTP ${response.status}`);
-    const blob=await response.blob();
-    const file=new File([blob],'Seguimiento_14_Actividades_Prototipo_7.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
-    const transfer=new DataTransfer();transfer.items.add(file);
-    const input=document.querySelector('#excelInput');input.files=transfer.files;
-    input.dispatchEvent(new Event('change',{bubbles:true}));
-  }catch(err){
-    console.error(err);
-    document.querySelector('#cutoffLabel').textContent='No fue posible cargar la información precargada';
-    showToast('No fue posible cargar la información precargada.');
-  }
-}
-if(initialProjects.length){
-  document.querySelector('#cutoffLabel').textContent='14 actividades · Avances reportados en la matriz';
-}else{
-  loadBundledWorkbook();
-}
+document.querySelector('#cutoffLabel').textContent=initialProjects.length
+  ? `${initialProjects.length} actividades · Datos de la matriz de seguimiento`
+  : 'No fue posible cargar la matriz de seguimiento';
+window.addEventListener('resize',fitPresentationText);
 
 searchInput.addEventListener('input',renderList);statusFilter.addEventListener('change',renderList);
 document.querySelector('#presentationToggle').addEventListener('click',openPresentation);
