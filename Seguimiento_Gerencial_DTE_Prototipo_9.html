@@ -47,21 +47,25 @@ input:focus,select:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(23
 .progress{font-weight:650;text-align:right;color:var(--muted)}
 .detail-panel{position:sticky;top:116px;min-height:560px;padding:30px;box-shadow:0 18px 46px rgba(17,23,34,.08);background:linear-gradient(150deg,#fff 76%,#fffaf5)}
 .close-detail{display:none;position:absolute;right:14px;top:10px;border:0;background:transparent;font-size:2rem;cursor:pointer}
-.detail-panel h2{font-size:1.8rem;margin:6px 0 9px;font-weight:650;letter-spacing:-.04em}.detail-panel .owner-line{color:var(--muted);margin:0 0 5px}.detail-panel .dependency-line{color:#9b611d;font-size:.82rem;font-weight:650;margin:0 0 18px}
+.detail-panel h2{font-size:1.8rem;margin:6px 0 9px;font-weight:650;letter-spacing:-.04em}
+.detail-owners{display:grid;gap:8px;list-style:none;padding:0;margin:0 0 14px}
+.detail-owners .owner-line{display:block;color:var(--muted);line-height:1.35}
+.detail-owners .dependency-line{display:block;color:#9b611d;font-size:.82rem;font-weight:650;line-height:1.4;margin-top:2px}
 .detail-top{display:flex;justify-content:space-between;gap:18px;align-items:start;border-bottom:1px solid var(--line);padding-bottom:22px}
 .status-large{display:inline-block;border:1px solid #f4d4ad;background:var(--pale);color:#9b611d;border-radius:20px;padding:6px 11px;font-size:.78rem;font-weight:700}
-.progress-ring{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--orange) calc(var(--p)*1%),#eee 0);position:relative;flex:0 0 auto}
+.progress-ring{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--advance-color,var(--orange)) calc(var(--p)*1%),#eee 0);position:relative;flex:0 0 auto}
+.detail-top.is-complete{--advance-color:var(--green)}
+.detail-top.is-complete .status-large{border-color:#a9d4ba;background:#e6f4ec;color:#17603b}
+.detail-top.is-complete .progress-ring strong{color:#17603b}
 .progress-ring::after{content:"";position:absolute;inset:11px;background:#fff;border-radius:50%}.progress-ring strong{position:relative;z-index:1;font-size:1.22rem;font-weight:650}.advance-block{display:grid;justify-items:center;gap:7px;flex:0 0 auto}.advance-block>span{font-size:.7rem;color:var(--muted);font-weight:700;text-align:center}
 .detail-section{padding:19px 0;border-bottom:1px solid var(--line)}
 .detail-section span{display:block;font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:#b36d18;font-weight:700;margin-bottom:8px}
-.detail-section p{margin:0;line-height:1.55;color:#555b65}
-.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.detail-grid .detail-section{min-width:0}
+.detail-section p{margin:0;line-height:1.55;color:#555b65;white-space:pre-line;overflow-wrap:anywhere}
+.detail-section .detail-risk{padding:10px 13px;border-left:3px solid;border-radius:0 10px 10px 0}
+.detail-section .detail-risk--clear{background:#e6f4ec;border-color:#257149;color:#17603b}
+.detail-section .detail-risk--watch{background:#fff3e4;border-color:#b36d18;color:#68400f}
+.detail-section .detail-risk--blocked{background:#fdf0ef;border-color:#a52d30;color:#802125}
 .meta-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 2px}.meta-card{padding:12px;border:1px solid var(--line);border-radius:13px;background:#fff}.meta-card span{display:block;font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin-bottom:5px}.meta-card strong{font-size:.84rem;line-height:1.35;font-weight:650}
-.coverage-card{margin:20px 0 4px;padding:18px;border:1px solid var(--line);border-radius:17px;background:var(--soft)}
-.coverage-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:15px}.coverage-head h3{margin:0;font-size:1rem}.coverage-head strong{font-size:1.45rem;color:#b36d18}
-.coverage-row{display:grid;grid-template-columns:94px 1fr 38px;gap:10px;align-items:center;margin:10px 0;font-size:.76rem;color:#60656d}.coverage-track{height:9px;background:#e7e8ea;border-radius:8px;overflow:hidden}.coverage-fill{height:100%;background:linear-gradient(90deg,var(--orange),#f2b35f);border-radius:8px}.coverage-note{margin:13px 0 0;font-size:.72rem;color:var(--muted);line-height:1.45}
-.commitment{padding:14px;border-left:3px solid var(--orange);background:var(--pale);border-radius:0 12px 12px 0}.commitment small{display:block;color:var(--muted);margin-top:7px}
-.empty-value{color:#a1a4aa;font-style:italic}
 .toast{position:fixed;right:24px;bottom:24px;background:var(--ink);color:#fff;padding:14px 20px;border-radius:12px;opacity:0;transform:translateY(10px);pointer-events:none;transition:.2s;z-index:30}.toast.show{opacity:1;transform:none}
 body.presentation{background:#fffaf5}body.presentation .topbar{position:relative}body.presentation main{max-width:none;padding-top:20px}body.presentation .data-guide{display:none}body.presentation .portfolio-panel{max-height:calc(100vh - 240px);overflow:auto}body.presentation .detail-panel{top:20px}
 .presentation-shell{position:fixed;inset:0;z-index:100;background:#edf1f5;display:none;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}.presentation-shell.open{display:grid}.presentation-stage{min-height:0;display:grid;place-items:center;padding:20px}.presentation-slide{position:relative;width:min(1280px,calc((100vh - 105px)*1.7777),calc(100vw - 40px));aspect-ratio:16/9;background:#fff;box-shadow:0 22px 55px rgba(17,23,34,.18);overflow:hidden}.presentation-controls{display:flex;align-items:center;justify-content:center;gap:10px;min-height:70px;padding:10px 18px;background:#fff;border-top:1px solid var(--line)}.presentation-controls button{border:1px solid #d9dee5;background:#fff;color:var(--ink);border-radius:22px;padding:9px 15px;font:inherit;font-size:.82rem;font-weight:650;cursor:pointer}.presentation-controls button.primary{background:#0b4f94;color:#fff;border-color:#0b4f94}.presentation-controls button:disabled{opacity:.35;cursor:not-allowed}.presentation-counter{min-width:72px;text-align:center;color:var(--muted);font-size:.82rem;font-weight:700}.ps-brand{position:absolute;left:4.2%;top:5.2%;display:flex;align-items:center;gap:12px}.ps-mark{width:45px;height:45px;border-radius:10px;background:var(--orange);color:#fff;display:grid;place-items:center;font-weight:800}.ps-brand-text{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:#a56619;font-weight:750}.ps-footer{position:absolute;left:4.2%;right:4.2%;bottom:3.4%;border-top:1px solid #cdd3da;padding-top:8px;display:flex;justify-content:space-between;color:#737983;font-size:.62rem}.ps-orange-line{position:absolute;left:0;right:0;bottom:0;height:8px;background:var(--orange)}.ps-cover{background:#e8f4fb}.ps-cover-image{position:absolute;inset:0 35% 0 0;background:url('./assets/portada-aerea.png') center/cover no-repeat}.ps-cover-panel{position:absolute;inset:0 0 0 65%;padding:18% 5.5% 7%;display:flex;flex-direction:column}.ps-number{color:#0b4f94;font-weight:800;font-size:1.1rem}.ps-cover h2{font-size:clamp(1.8rem,3vw,3.15rem);line-height:1.02;color:#0b4f94;margin:9% 0 6%;letter-spacing:-.045em}.ps-cover p{font-size:clamp(.8rem,1.2vw,1.25rem);line-height:1.45;margin:0;color:#2d3b4e}.ps-cover-meta{margin-top:auto;color:#667383;font-size:clamp(.68rem,.9vw,.95rem)}.ps-summary,.ps-project{padding:10.5% 4.2% 7%}.ps-title{position:absolute;left:4.2%;top:5.3%;color:#0b4f94;font-size:clamp(1.35rem,2.2vw,2.35rem);font-weight:650;letter-spacing:-.035em}.ps-subtitle{position:absolute;left:4.2%;top:12.2%;color:var(--muted);font-size:clamp(.68rem,.9vw,.92rem)}.ps-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5%;margin-bottom:3%}.ps-kpi{border:1px solid #dfe4ea;border-radius:14px;padding:6% 7%;background:#fff}.ps-kpi span{display:block;font-size:clamp(.52rem,.72vw,.74rem);text-transform:uppercase;letter-spacing:.08em;color:#747b84;font-weight:750}.ps-kpi strong{display:block;margin-top:5%;font-size:clamp(1.45rem,2.5vw,2.65rem);color:#173c6b}.ps-summary-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:3%;height:59%}.ps-card{border:1px solid #dfe4ea;border-radius:14px;padding:4%;overflow:hidden}.ps-card h3{margin:0 0 3%;font-size:clamp(.8rem,1.2vw,1.15rem);color:#173c6b}.ps-portfolio-row{display:grid;grid-template-columns:1fr auto;gap:8px;padding:1.25% 0;border-bottom:1px solid #edf0f3;font-size:clamp(.55rem,.78vw,.78rem)}.ps-portfolio-row b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ps-pill{display:inline-flex;align-items:center;padding:3px 8px;border-radius:12px;font-size:clamp(.48rem,.66vw,.68rem);font-weight:750;background:#ecefea;color:#59625e}.ps-pill.en-curso{background:#e2f2e8;color:#2e7d4f}.ps-pill.bloqueado{background:#fbe4e1;color:#a52d30}.ps-pill.pendiente{background:#fcf1cf;color:#9a6a00}.ps-decision{padding:2.5% 0 2.5% 4%;border-left:4px solid var(--orange);margin-bottom:3%;font-size:clamp(.53rem,.76vw,.78rem);line-height:1.35}.ps-project-head{position:absolute;left:4.2%;right:4.2%;top:5%;display:flex;justify-content:space-between;gap:3%}.ps-project-head h2{margin:0;color:#0b4f94;font-size:clamp(1.3rem,2.25vw,2.4rem);line-height:1.05;letter-spacing:-.04em}.ps-project-head p{margin:6px 0 0;color:#687386;font-size:clamp(.62rem,.85vw,.9rem)}.ps-score{width:12%;min-width:85px;border-radius:12px;background:var(--orange);color:#fff;padding:1.1% 1.4%;text-align:center}.ps-score strong{display:block;font-size:clamp(1.3rem,2.35vw,2.45rem)}.ps-score span{font-size:clamp(.47rem,.65vw,.68rem);font-weight:700}.ps-project-grid{display:grid;grid-template-columns:1.1fr .9fr .9fr;gap:1.5%;height:70%;margin-top:3%}.ps-project-card{border:1px solid #dfe4ea;border-radius:14px;padding:5%;overflow:hidden}.ps-project-card h3{font-size:clamp(.68rem,1vw,1rem);color:#173c6b;margin:0 0 5%}.ps-project-card p{font-size:clamp(.54rem,.78vw,.8rem);line-height:1.45;color:#3e4652;margin:0 0 5%}.ps-label{font-size:clamp(.48rem,.66vw,.68rem);color:#b36d18;text-transform:uppercase;letter-spacing:.09em;font-weight:750;margin-bottom:2%}.ps-highlight{background:#fff3e4;border-left:4px solid var(--orange);padding:4%;border-radius:0 10px 10px 0}.ps-risk{border-left-color:#a52d30;background:#fdf0ef}.ps-bars{display:grid;gap:5%}.ps-bar{display:grid;grid-template-columns:31% 1fr 28px;gap:7px;align-items:center;font-size:clamp(.48rem,.65vw,.68rem);color:#687386}.ps-track{height:8px;border-radius:5px;background:#e8ebef;overflow:hidden}.ps-fill{height:100%;background:linear-gradient(90deg,var(--orange),#f4ba67)}
@@ -351,6 +355,7 @@ body.presentation{background:#fffaf5}body.presentation .topbar{position:relative
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
   <script src="./assets/seguimiento-precargado.js"></script>
   <script src="./assets/matriz-ejecutiva.js"></script>
+  <script src="./assets/responsables-dte.js"></script>
   <script>
 const initialProjects = window.dteInitialProjects || [];
 let matrixType = window.dteMatrixType || 'full';
@@ -412,16 +417,24 @@ function isFinishedProject(project){
   return slugStatus(project.status.trim()) === 'terminado';
 }
 
-function slideRisk(project){
-  if(isFinishedProject(project))return '<p class="ps-finished">Tarea finalizada</p>';
+function projectRisk(project){
   const risk = String(project.risk ?? '').trim();
   const missing = noRiskReported.has(risk.toLocaleLowerCase('es').replace(/[.]+$/, ''));
+  if(isFinishedProject(project) && (missing || /^no aplica\b/i.test(risk))){
+    return {message:missing ? 'No aplica para esta tarea finalizada.' : risk, tone:'clear'};
+  }
   const blocked = slugStatus(project.status.trim()) === 'bloqueado';
   const message = missing
     ? (blocked ? 'Bloqueado. Motivo pendiente de registrar.' : 'Sin bloqueo reportado')
     : risk;
-  const tone = blocked ? '' : missing ? ' ps-risk-clear' : ' ps-risk-watch';
-  return `<div class="ps-label">Riesgo o bloqueo</div><p class="ps-highlight ps-risk${tone}">${esc(message)}</p>`;
+  return {message,tone:blocked ? 'blocked' : missing ? 'clear' : 'watch'};
+}
+
+function slideRisk(project){
+  if(isFinishedProject(project))return '<p class="ps-finished">Tarea finalizada</p>';
+  const {message,tone}=projectRisk(project);
+  const riskClass=tone==='blocked' ? '' : ` ps-risk-${tone}`;
+  return `<div class="ps-label">Riesgo o bloqueo</div><p class="ps-highlight ps-risk${riskClass}">${esc(message)}</p>`;
 }
 
 const adminMode=new URLSearchParams(location.search).get('admin')==='1';
@@ -493,24 +506,21 @@ function renderList(){
 function selectProject(id){selectedId=id;renderList();renderDetail();document.querySelector('#detailPanel').classList.add('open')}
 function renderDetail(){
   const p=projects.find(x=>x.id===selectedId)||projects[0]; if(!p)return;
-  const c=coverage(p);
-  const value=(v,fallback='Pendiente de diligenciar')=>hasData(v)?esc(v):`<span class="empty-value">${fallback}</span>`;
-  const territorial=[p.department,p.municipalities,p.tramo].filter(hasData).join(' · ');
-  const quantitative=[p.physicalExec,p.physicalPlan,p.financial].some(hasData);
-  const quantitativeChart=quantitative?`<div class="coverage-card"><div class="coverage-head"><h3>Indicadores físico y financiero</h3></div>${[['Físico ejecutado',p.physicalExec],['Físico programado',p.physicalPlan],['Financiero',p.financial]].map(([label,v])=>`<div class="coverage-row"><span>${label}</span><div class="coverage-track"><div class="coverage-fill" style="width:${Number(v)||0}%"></div></div><b>${Number(v)||0}%</b></div>`).join('')}</div>`:'';
+  const progress=reportedAdvance(p);
+  const completed=progress===100;
+  const owners=window.dteProjectOwners(p.owner).map(({name,dependency})=>`
+    <li><span class="owner-line">${esc(name)}</span>${dependency?`<span class="dependency-line">${esc(dependency)}</span>`:''}</li>
+  `).join('');
+  const next=String(p.next ?? '').trim();
+  const showNext=!completed && !isFinishedProject(p) && hasData(next) && !/^(diligenciar\b|definir responsable\b)/i.test(next);
+  const risk=projectRisk(p);
   detailContent.innerHTML=`<p class="eyebrow red-text">Ficha del proyecto</p>
-  <div class="detail-top"><div><h2>${esc(p.name)}</h2><p class="owner-line">${esc(p.owner)}</p><p class="dependency-line">${value(p.dependency,'Dependencia pendiente')}</p><span class="status-large">${esc(p.status)}</span></div>
-  <div class="advance-block"><div class="progress-ring" style="--p:${reportedAdvance(p)??0}" title="Avance reportado"><strong>${advanceText(p)}</strong></div><span>Avance reportado</span></div></div>
-  ${quantitativeChart}
-  <div class="detail-grid"><div class="detail-section"><span>Fase actual</span><p>${value(p.phase)}</p></div><div class="detail-section"><span>Cifra principal</span><p>${value(p.quantity)}</p></div></div>
-  <div class="detail-section"><span>Intervención</span><p>${value(p.intervention)}</p></div>
-  <div class="detail-section"><span>Ubicación</span><p>${value(territorial)}</p></div>
-  <div class="detail-section"><span>Estado actual</span><p>${esc(p.current)}</p></div>
-  ${hasData(p.comment)?`<div class="detail-section"><span>Comentario de seguimiento</span><p>${esc(p.comment)}</p></div>`:''}
-  <div class="detail-section"><span>Compromiso</span><div class="commitment">${value(p.commitment)}<small>Estado: ${value(p.commitmentStatus)}</small></div></div>
-  ${hasNextMilestone(p)?`<div class="detail-section"><span>Próximo hito</span><p>${esc(p.next)}</p></div>`:''}
-  <div class="detail-section"><span>Meta a 31 de Dic</span><p>${esc(p.goal)}</p></div>
-  <div class="detail-section"><span>Decisión requerida</span><p>${value(p.decision,'Sin decisión registrada')}</p></div>
+  <div class="detail-top${completed?' is-complete':''}"><div><h2>${esc(p.name)}</h2><ul class="detail-owners" aria-label="Responsables">${owners}</ul><span class="status-large">${esc(p.status)}</span></div>
+  <div class="advance-block"><div class="progress-ring" style="--p:${progress??0}" title="Avance reportado"><strong>${advanceText(p)}</strong></div><span>Avance reportado</span></div></div>
+  <div class="detail-section"><span>Estado actual</span><p>${esc(p.current || 'Sin estado registrado.')}</p></div>
+  <div class="detail-section"><span>Meta a 31 de diciembre</span><p>${esc(p.goal || 'Sin meta registrada.')}</p></div>
+  ${showNext?`<div class="detail-section"><span>Próximo hito</span><p>${esc(next)}</p></div>`:''}
+  <div class="detail-section"><span>Riesgo o bloqueo</span><p class="detail-risk detail-risk--${risk.tone}">${esc(risk.message)}</p></div>
   `;
 }
 
