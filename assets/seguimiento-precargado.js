@@ -78,7 +78,7 @@ window.dteInitialProjects = [
     "current": "Al 15 de diciembre de 2026, Caminos del Tigre registra 25 proyectos radicados y 75 tramos viales, con aproximadamente 67,68 km en 23 municipios de siete departamentos. Todos los proyectos figuran como «Recibida». Hay 18 proyectos de mejoramiento (72 %) y 7 de obra nueva (28 %). Boyacá tiene 11, Cundinamarca 4, Santander y Huila 3 cada uno, Tolima 2, y Casanare y Norte de Santander 1 cada uno.",
     "goal": "Lanzar el programa con el visto bueno de la Ministra de Transporte. Como preparación, la base prevé validar el alcance y desagregar las iniciativas en proyectos y compromisos de seguimiento.",
     "next": "Validar el alcance y desagregar Caminos del Tigre en proyectos y compromisos.",
-    "risk": "Hay dos registros provisionales de otras cuentas institucionales que requieren validación antes de incorporarlos al consolidado. También queda por aclarar la diferencia entre la matriz original de la SRT y la propuesta detallada sobre los proyectos activos.",
+    "risk": "",
     "decision": "Definir si se incorpora el detalle de los tres proyectos de Caminos del Tigre.",
     "comment": "Para esta actividad es necesario consultar con el Ing Dagoberto, se encuentra en comisión relacionada con la actividad DTE-007, se actualizara una vez se tenga respuesta",
     "phase": "Por desagregar",
