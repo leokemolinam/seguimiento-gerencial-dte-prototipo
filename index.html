@@ -36,18 +36,18 @@ input:focus,select:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(23
 .section-heading h2,.data-guide h2{margin:0;font-size:1.55rem;font-weight:650;letter-spacing:-.035em}
 .section-heading>span{font-weight:650;color:var(--muted);font-size:.86rem;background:var(--pale);padding:7px 12px;border-radius:18px}
 .project-list{display:flex;flex-direction:column}
-.project-row{display:grid;grid-template-columns:38px minmax(230px,1.5fr) minmax(170px,1fr) 130px 88px;gap:14px;align-items:center;min-height:72px;padding:12px 7px;border-bottom:1px solid var(--line);cursor:pointer;transition:.16s ease;border-radius:12px}
+.project-row{display:grid;grid-template-columns:38px minmax(0,1.5fr) minmax(0,1fr) minmax(88px,.64fr) 68px;gap:clamp(8px,1vw,14px);align-items:center;min-height:72px;padding:12px 7px;border-bottom:1px solid var(--line);cursor:pointer;transition:.16s ease;border-radius:12px}
 .project-row:hover,.project-row.active{background:var(--pale);padding-left:13px;padding-right:13px}
 .project-index{color:#a2a5aa;font-weight:700;font-size:.8rem;letter-spacing:.08em}
-.project-name{font-weight:650;line-height:1.28;letter-spacing:-.015em}
-.owner{color:var(--muted);font-size:.9rem;line-height:1.3}
+.project-name{font-weight:650;line-height:1.28;letter-spacing:-.015em;overflow-wrap:anywhere}
+.owner{color:var(--muted);font-size:.9rem;line-height:1.3;overflow-wrap:anywhere}
 .status{display:inline-flex;align-items:center;gap:8px;font-size:.8rem;font-weight:650}
 .status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gray)}
 .status.en-curso::before{background:var(--green)}.status.bloqueado::before{background:var(--red)}.status.pendiente::before{background:var(--orange)}
 .progress{font-weight:650;text-align:right;color:var(--muted)}
 .detail-panel{position:sticky;top:116px;min-height:560px;padding:30px;box-shadow:0 18px 46px rgba(17,23,34,.08);background:linear-gradient(150deg,#fff 76%,#fffaf5)}
 .close-detail{display:none;position:absolute;right:14px;top:10px;border:0;background:transparent;font-size:2rem;cursor:pointer}
-.detail-panel h2{font-size:1.8rem;margin:6px 0 9px;font-weight:650;letter-spacing:-.04em}
+.detail-panel h2{font-size:1.8rem;margin:6px 0 9px;font-weight:650;letter-spacing:-.04em;overflow-wrap:anywhere}
 .detail-owners{display:grid;gap:8px;list-style:none;padding:0;margin:0 0 14px}
 .detail-owners .owner-line{display:block;color:var(--muted);line-height:1.35}
 .detail-owners .dependency-line{display:block;color:#9b611d;font-size:.82rem;font-weight:650;line-height:1.4;margin-top:2px}
@@ -406,6 +406,10 @@ const presentationTitles = {
   'DTE-014':"Colombia–La Uribe: trámite ante la ANLA",
 };
 
+function projectTitle(project){
+  return presentationTitles[project.projectId] || project.name;
+}
+
 const noRiskReported = new Set([
   '', '-', '–', '—', 'sin bloqueo', 'sin bloqueo explícito', 'sin bloqueo registrado',
   'sin bloqueo reportado', 'sin información', 'información faltante',
@@ -484,7 +488,7 @@ function esc(value=''){return String(value).replace(/[&<>"]/g,c=>({'&':'&amp;','
 function filteredProjects(){
   const term=searchInput.value.toLowerCase().trim();
   const status=statusFilter.value;
-  return projects.filter(p=>(!status||p.status===status)&&(!term||`${p.name} ${p.owner}`.toLowerCase().includes(term)));
+  return projects.filter(p=>(!status||p.status===status)&&(!term||`${projectTitle(p)} ${p.name} ${p.owner}`.toLowerCase().includes(term)));
 }
 
 function renderList(){
@@ -492,7 +496,7 @@ function renderList(){
   document.querySelector('#resultCount').textContent=`${rows.length} proyecto${rows.length===1?'':'s'}`;
   list.innerHTML=rows.map(p=>`<article class="project-row ${p.id===selectedId?'active':''}" tabindex="0" data-id="${p.id}">
     <span class="project-index">${String(p.id).padStart(2,'0')}</span>
-    <span class="project-name">${esc(p.name)}</span>
+    <span class="project-name">${esc(projectTitle(p))}</span>
     <span class="owner">${esc(p.owner)}</span>
     <span class="status ${slugStatus(p.status)}">${esc(p.status)}</span>
     <span class="progress" title="Avance reportado">${advanceText(p)}</span>
@@ -515,7 +519,7 @@ function renderDetail(){
   const showNext=!completed && !isFinishedProject(p) && hasData(next) && !/^(diligenciar\b|definir responsable\b)/i.test(next);
   const risk=projectRisk(p);
   detailContent.innerHTML=`<p class="eyebrow red-text">Ficha del proyecto</p>
-  <div class="detail-top${completed?' is-complete':''}"><div><h2>${esc(p.name)}</h2><ul class="detail-owners" aria-label="Responsables">${owners}</ul><span class="status-large">${esc(p.status)}</span></div>
+  <div class="detail-top${completed?' is-complete':''}"><div><h2>${esc(projectTitle(p))}</h2><ul class="detail-owners" aria-label="Responsables">${owners}</ul><span class="status-large">${esc(p.status)}</span></div>
   <div class="advance-block"><div class="progress-ring" style="--p:${progress??0}" title="Avance reportado"><strong>${advanceText(p)}</strong></div><span>Avance reportado</span></div></div>
   <div class="detail-section"><span>Estado actual</span><p>${esc(p.current || 'Sin estado registrado.')}</p></div>
   <div class="detail-section"><span>Meta a 31 de diciembre</span><p>${esc(p.goal || 'Sin meta registrada.')}</p></div>
@@ -650,7 +654,7 @@ function buildPresentationSlide(index){
   const mapImage=showMapPanel ? `<img class="ps-project-map${map.transparentFrame ? ' ps-project-map--transparent' : ''}" src="${map.src}" alt="${esc(map.alt)}">` : '';
   const mapMarkup=map?`<button type="button" class="ps-image-trigger${cropStyle ? ' ps-image-trigger--cropped' : ''}" aria-label="Ampliar: ${esc(map.alt)}" title="Ampliar imagen">${cropStyle ? `<span class="ps-image-crop" style="${cropStyle}">${mapImage}</span>` : mapImage}</button><div class="ps-map-caption"${map.captionInDialog ? ' hidden' : ''}>${esc(map.caption)}${credit}</div>`:'';
   const milestone=hasNextMilestone(p)?`<div class="ps-label">Próximo hito</div><p>${esc(p.next)}</p>`:'';
-  return `<article class="ps-project"><div class="ps-project-head"><div><h2>${esc(presentationTitles[p.projectId] || p.name)}</h2><p>${esc(p.owner)}</p><div class="ps-executive-subtitle">Informe ejecutivo</div></div><div class="ps-score"><strong>${advanceText(p)}</strong><span>Avance reportado</span></div></div><div class="ps-project-grid ps-sketch-grid${gridLayout}"><section class="ps-project-card ps-sketch-card"><div class="ps-label">Estado actual</div><p>${esc(p.current || 'Sin estado registrado.')}</p><div class="ps-label">Meta a 31 de diciembre</div><p>${esc(p.goal || 'Sin meta registrada.')}</p>${milestone}${slideRisk(p)}</section>${showMapPanel ? `<section class="ps-project-card ps-map-card${map.fullBleed ? ' ps-map-card--full' : ''}">${mapHeading}${mapMarkup}</section>` : ''}</div>${presentationBrandFooter(`Actividad ${index-1} de ${visible.length}`)}</article>`;
+  return `<article class="ps-project"><div class="ps-project-head"><div><h2>${esc(projectTitle(p))}</h2><p>${esc(p.owner)}</p><div class="ps-executive-subtitle">Informe ejecutivo</div></div><div class="ps-score"><strong>${advanceText(p)}</strong><span>Avance reportado</span></div></div><div class="ps-project-grid ps-sketch-grid${gridLayout}"><section class="ps-project-card ps-sketch-card"><div class="ps-label">Estado actual</div><p>${esc(p.current || 'Sin estado registrado.')}</p><div class="ps-label">Meta a 31 de diciembre</div><p>${esc(p.goal || 'Sin meta registrada.')}</p>${milestone}${slideRisk(p)}</section>${showMapPanel ? `<section class="ps-project-card ps-map-card${map.fullBleed ? ' ps-map-card--full' : ''}">${mapHeading}${mapMarkup}</section>` : ''}</div>${presentationBrandFooter(`Actividad ${index-1} de ${visible.length}`)}</article>`;
 }
 function fitPresentationText(){
   const slide = document.querySelector('#presentationSlide');

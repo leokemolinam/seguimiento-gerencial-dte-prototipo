@@ -11,6 +11,7 @@
     ['Luis Carlos Mantilla Pérez', 'Gerencia de Peajes', ['Luis Carlos Mantilla']],
     ['Wilson Barón Ávila', 'Gerencia de Eventos Climáticos y Terremotos', ['Wilson Barón']],
     ['Daniel Arturo Álvarez Castaño', 'Asesoría Estratégica de la DTE', ['Daniel Arturo Álvarez', 'Daniel Álvarez Castaño']],
+    ['Juan Ernesto Vélez', 'Dirección Técnica y de Estructuración', []],
     ['DEO', 'Dirección de Ejecución y Operación', []],
     ['Andrés Marcelo', '', []],
   ];
