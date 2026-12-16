@@ -142,7 +142,15 @@ body.presentation{background:#fffaf5}body.presentation .topbar{position:relative
 .ps-sketch-card p{flex-shrink:0;overflow:visible;font-size:1.36cqw;line-height:1.3;margin:0 0 .72cqw;white-space:pre-line;overflow-wrap:anywhere}
 .ps-sketch-card .ps-risk{padding:.7cqw .95cqw;margin:0}
 .ps-sketch-card .ps-finished{align-self:flex-start;margin:.4em 0 0;padding:.45em .8em;border-radius:12px;background:#e6f4ec;color:#17603b;font-weight:700}
-.ps-sketch-card p:not(.ps-finished){font-size:var(--ps-body-size,1.36cqw)}
+.ps-sketch-card p:not(.ps-finished){
+  font-size:var(--ps-body-size,calc(1.36cqw + 1pt));text-align:justify
+}
+.ps-sketch-card--compact{padding:.95cqw 1.18cqw;gap:.26cqw}
+.ps-sketch-card--compact p:not(.ps-finished){line-height:1.2;margin-bottom:.38cqw}
+.ps-sketch-card--compact p.ps-risk{margin:0;padding:.48cqw .75cqw}
+.ps-project-grid.ps-sketch-grid:has(.ps-sketch-card--compact):not(.ps-without-map,.ps-sketch-grid--full-map){
+  grid-template-columns:minmax(0,1.13fr) minmax(0,.87fr)
+}
 .ps-sketch-card .ps-risk-clear{background:#e6f4ec;border-left-color:#257149;color:#17603b}
 .ps-sketch-card .ps-risk-watch{background:#fff3e4;border-left-color:#b36d18;color:#68400f}
 .ps-map-card{
@@ -151,6 +159,7 @@ body.presentation{background:#fffaf5}body.presentation .topbar{position:relative
 }
 .ps-map-card h3{position:static;font-size:1.65cqw;line-height:1.15;margin:0}
 .ps-map-card .ps-project-map,.ps-map-card svg{width:100%;height:100%;min-height:0;max-height:none;margin:0;object-fit:contain;filter:none}
+.ps-map-card .ps-project-map--transparent{background:transparent}
 .ps-map-caption{position:static;font-size:1.05cqw;line-height:1.25}
 .ps-title{font-size:3.2cqw;line-height:1.05}
 .ps-subtitle{font-size:1.35cqw}
@@ -178,7 +187,7 @@ body.presentation{background:#fffaf5}body.presentation .topbar{position:relative
   .presentation-slide:not(.ps-exporting) .ps-score strong{font-size:1.35rem}
   .presentation-slide:not(.ps-exporting) .ps-score span{font-size:.62rem}
   .presentation-slide:not(.ps-exporting) :is(.ps-sketch-card p,.ps-card h3,.ps-map-card h3){font-size:.94rem}
-  .presentation-slide:not(.ps-exporting) .ps-sketch-card p:not(.ps-finished){font-size:.94rem}
+  .presentation-slide:not(.ps-exporting) .ps-sketch-card p:not(.ps-finished){font-size:calc(.94rem + 1pt)}
   .presentation-slide:not(.ps-exporting) .ps-sketch-card{gap:5px}
   .presentation-slide:not(.ps-exporting) .ps-sketch-card p{margin-bottom:7px}
   .presentation-slide:not(.ps-exporting) :is(.ps-sketch-card .ps-label,.ps-map-caption,.ps-footer,.ps-kpi span){font-size:.69rem}
@@ -199,6 +208,52 @@ body.presentation{background:#fffaf5}body.presentation .topbar{position:relative
 .ps-image-header button{border:1px solid #d9dee5;border-radius:20px;background:#fff;padding:7px 12px;font:inherit;color:#173c6b;cursor:pointer}
 .ps-image-full{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
 .ps-image-description{margin:0;text-align:center;font-size:.8rem;color:#526279}
+.ps-project-grid.ps-sketch-grid.ps-sketch-grid--full-map{
+  grid-template-columns:minmax(0,1.42fr) minmax(0,1fr)
+}
+.ps-project-card.ps-map-card--full{
+  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
+  gap:0;padding:0;overflow:hidden
+}
+.ps-map-card--full .ps-image-trigger{position:relative;overflow:hidden;border-radius:0}
+.ps-map-card--full .ps-image-trigger:focus-visible{outline-offset:-3px}
+.ps-map-card--full .ps-project-map{
+  position:absolute;top:38%;left:0;height:auto;border-radius:0;transform:translateY(-38%)
+}
+.ps-map-card--full .ps-map-caption{
+  display:grid;place-items:center;min-height:2.4cqw;padding:.35cqw .8cqw;
+  font-weight:600;color:#405b73;background:#f4f8fb
+}
+@media(max-width:700px){
+  .presentation-slide:not(.ps-exporting) .ps-project-card.ps-map-card--full{
+    grid-template-rows:auto auto;gap:0;padding:0;overflow:hidden
+  }
+  .presentation-slide:not(.ps-exporting) .ps-map-card--full .ps-image-trigger{height:auto;aspect-ratio:1}
+  .presentation-slide:not(.ps-exporting) .ps-map-card--full .ps-map-caption{min-height:28px}
+}
+.ps-map-card:not(:has(h3)){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+.ps-map-card:has(.ps-map-caption[hidden]){grid-template-rows:auto minmax(0,1fr)}
+.ps-image-trigger--cropped,.ps-image-viewport{
+  display:grid;place-items:center;container-type:size;min-height:0
+}
+.ps-image-crop{
+  position:relative;display:block;overflow:hidden;border-radius:10px;
+  width:min(100cqw, calc(100cqh * var(--map-aspect)));aspect-ratio:var(--map-aspect)
+}
+.ps-map-card .ps-image-crop .ps-project-map,.ps-image-crop > .ps-image-full{
+  position:absolute;top:var(--map-top);left:0;width:100%;height:auto;border-radius:0
+}
+.ps-image-viewport{height:min(70dvh,860px)}
+.ps-image-frame{width:100%;height:100%;min-height:0}
+.ps-image-frame.ps-image-crop{width:min(100cqw, calc(100cqh * var(--map-aspect)));height:auto}
+@media(max-width:700px){
+  .presentation-slide:not(.ps-exporting) .ps-map-card:not(:has(h3)):not(.ps-map-card--full){
+    grid-template-rows:clamp(140px,62cqw,350px) auto
+  }
+  .presentation-slide:not(.ps-exporting) .ps-map-card:has(.ps-map-caption[hidden]){
+    grid-template-rows:auto clamp(140px,52cqw,280px)
+  }
+}
 </style>
 </head>
 <body>
@@ -279,7 +334,11 @@ body.presentation{background:#fffaf5}body.presentation .topbar{position:relative
           <h2 id="presentationImageTitle">Vista ampliada</h2>
           <button id="presentationImageClose" type="button" autofocus>Cerrar</button>
         </div>
-        <img id="presentationImageFull" class="ps-image-full" alt="">
+        <div class="ps-image-viewport">
+          <div id="presentationImageFrame" class="ps-image-frame">
+            <img id="presentationImageFull" class="ps-image-full" alt="">
+          </div>
+        </div>
         <p id="presentationImageDescription" class="ps-image-description"></p>
       </div>
     </dialog>
@@ -291,8 +350,10 @@ body.presentation{background:#fffaf5}body.presentation .topbar{position:relative
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
   <script src="./assets/seguimiento-precargado.js"></script>
+  <script src="./assets/matriz-ejecutiva.js"></script>
   <script>
 const initialProjects = window.dteInitialProjects || [];
+let matrixType = window.dteMatrixType || 'full';
 
 const portfolioNames = {
   'DTE-001': 'Rehabilitación vial',
@@ -329,7 +390,6 @@ const presentationTitles = {
   'DTE-002':"Estructuración de variantes viales",
   'DTE-003':"Programa Caminos del Tigre",
   'DTE-004':"CONPES Vías Patria Milagro",
-  'DTE-005':"Estructuración de la consultoría de peajes",
   'DTE-006':"Preparación del pliego de peajes",
   'DTE-007':"Licenciamiento del dragado de Buenaventura",
   'DTE-008':"Deconstrucción del puente Laureano Gómez",
@@ -348,12 +408,15 @@ const noRiskReported = new Set([
   'no aplica'
 ]);
 
+function isFinishedProject(project){
+  return slugStatus(project.status.trim()) === 'terminado';
+}
+
 function slideRisk(project){
-  const status = slugStatus(project.status.trim());
-  if(status === 'terminado')return '<p class="ps-finished">Tarea finalizada</p>';
+  if(isFinishedProject(project))return '<p class="ps-finished">Tarea finalizada</p>';
   const risk = String(project.risk ?? '').trim();
   const missing = noRiskReported.has(risk.toLocaleLowerCase('es').replace(/[.]+$/, ''));
-  const blocked = status === 'bloqueado';
+  const blocked = slugStatus(project.status.trim()) === 'bloqueado';
   const message = missing
     ? (blocked ? 'Bloqueado. Motivo pendiente de registrar.' : 'Sin bloqueo reportado')
     : risk;
@@ -368,13 +431,20 @@ const enrichedData = {};
 
 const projectMaps={
   'DTE-003':{src:'./assets/caminos-del-tigre-registro.png',alt:'Pantalla de registro de proyectos del programa Caminos del Tigre',caption:'Registro de proyectos del programa Caminos del Tigre',heading:'Plataforma de registro'},
-  'DTE-006':{src:'./assets/mapas/dte-006-peajes.png',alt:'Mapa nacional de peajes INVÍAS',caption:'Mapa de estaciones de peaje INVÍAS'},
-  'DTE-009':{src:'./assets/mapas/dte-009-choco.png',alt:'Trazado entre Curundó, San José del Palmar y Cruce El Cairo, con dos puntos críticos',caption:'51,1 km de trazado referencial · Tramos de la meta de 20 km por confirmar · © OpenStreetMap contributors'},
-  'DTE-010':{src:'./assets/mapas/dte-010-altillanura.png',alt:'Mapa de la Transversal de la Altillanura',caption:'Corredor Puerto Gaitán - Puerto Carreño'},
-  'DTE-011':{src:'./assets/mapas/dte-011-colombia-la-uribe.png',alt:'Trazado del corredor entre Colombia, Huila, y La Uribe, Meta',caption:'56,3 km de trazado referencial · Huila y Meta · © OpenStreetMap contributors'}
+  'DTE-004':{src:'./assets/mapas/dte-004-vias-patria-milagro.png',alt:'Mapa preliminar con vías existentes en el Cruce de la Cordillera Central, el Eje Cafetero y la Transversal de Boyacá',caption:'Red vial de referencia · Tramos de la cartera en priorización.',crop:{width:1200,height:949,top:112}},
+  'DTE-005':{src:'./assets/dte-005-peajes-inteligentes.png',alt:'Ilustración de peajes con carriles de pago en efectivo, TAG y paso libre',caption:'Imagen de referencia, adaptado de Ruta del Maipo – Nuevo Free Flow en el Peaje Quinta en Chile.',transparentFrame:true},
+  'DTE-006':{src:'./assets/mapas/dte-006-peajes.png',alt:'Mapa nacional de peajes INVÍAS',caption:'Peajes de INVÍAS',heading:'',fullBleed:true},
+  'DTE-007':{src:'./assets/dte-007-foto-puerto-buenaventura.jpg',alt:'Buques de carga en el puerto de Buenaventura en 2013',caption:'Foto de archivo de 2013',heading:'Puerto de Buenaventura',captionInDialog:true,credit:{title:'Puerto de buenaventura.jpg',author:'Jimysantandef · Wikimedia Commons',source:'https://commons.wikimedia.org/wiki/File:Puerto_de_buenaventura.jpg',license:'CC BY-SA 3.0',licenseUrl:'https://creativecommons.org/licenses/by-sa/3.0/'}},
+  'DTE-008':{src:'./assets/mapas/dte-008-puente-laureano-gomez.png',alt:'Plano del antiguo puente Laureano Gómez y del nuevo puente Pumarejo sobre el río Magdalena',caption:'Barranquilla, Atlántico – Palermo, Sitionuevo, Magdalena. Plano de localización.',crop:{width:1200,height:868,top:106}},
+  'DTE-009':{src:'./assets/mapas/dte-009-choco-base-color.png',alt:'Trazado entre Curundó, San José del Palmar y Cruce El Cairo, con límites departamentales, municipales y dos puntos críticos',caption:'51,1 km en el KMZ del contrato · Tramos de la meta de 20 km por confirmar.',transparentFrame:true},
+  'DTE-010':{src:'./assets/mapas/dte-010-altillanura.png',alt:'Mapa de la Transversal de la Altillanura',caption:'Puerto Gaitán–Puerto Carreño · Estado de obra a octubre de 2026',crop:{width:1280,height:720,top:127}},
+  'DTE-011':{src:'./assets/mapas/dte-011-colombia-la-uribe.png',alt:'Trazado del corredor entre Colombia, Huila, y La Uribe, Meta',caption:'56,3 km de trazado referencial · Huila y Meta · © OpenStreetMap contributors'},
+  'DTE-012':{src:'./assets/mapas/dte-012-puntos-criticos-bogota-villavicencio.png',alt:'Mapa de la ruta 4006, con referencia aproximada de la variante Cáqueza, quebrada Estaquecá y K58 de Guayabetal',caption:'Ruta 4006 · Tres sectores de seguimiento. Ubicación exacta de Cáqueza por validar.',crop:{width:1200,height:968,top:99}},
+  'DTE-013':{src:'./assets/mapas/dte-013-puentes-modulares.png',alt:'Plano con el puente El Boche en Boyacá, La Arenosa I en Tolima y el área de verificación en Huila',caption:'Dos cruces localizados y 12 puentes en verificación en Huila.',crop:{width:1120,height:1010,top:101}}
 };
 
 function hasData(value){return value!==undefined&&value!==null&&String(value).trim()!==''&&!/por (definir|confirmar)|sin informaci[oó]n|no aplica/i.test(String(value))}
+function hasNextMilestone(project){return ['DTE-005','DTE-006'].includes(project.projectId) && hasData(project.next)}
 function reportedAdvance(p){const v=p.progress;return v===null||v===undefined||v===''||Number.isNaN(Number(v))?null:Math.max(0,Math.min(100,Number(v)))}
 function advanceText(p){const v=reportedAdvance(p);return v===null?'—':`${Math.round(v)}%`}
 function coverage(p){
@@ -438,6 +508,7 @@ function renderDetail(){
   <div class="detail-section"><span>Estado actual</span><p>${esc(p.current)}</p></div>
   ${hasData(p.comment)?`<div class="detail-section"><span>Comentario de seguimiento</span><p>${esc(p.comment)}</p></div>`:''}
   <div class="detail-section"><span>Compromiso</span><div class="commitment">${value(p.commitment)}<small>Estado: ${value(p.commitmentStatus)}</small></div></div>
+  ${hasNextMilestone(p)?`<div class="detail-section"><span>Próximo hito</span><p>${esc(p.next)}</p></div>`:''}
   <div class="detail-section"><span>Meta a 31 de Dic</span><p>${esc(p.goal)}</p></div>
   <div class="detail-section"><span>Decisión requerida</span><p>${value(p.decision,'Sin decisión registrada')}</p></div>
   `;
@@ -536,7 +607,16 @@ async function exportProjectPpt(p){
 }
 
 let presentationIndex=0;
-function presentationProjects(){const filtered=filteredProjects();return filtered.length?filtered:projects}
+function presentationProjects(){
+  const filtered = filteredProjects();
+  const unfinished = [];
+  const finished = [];
+  for(const project of filtered.length ? filtered : projects){
+    const group = isFinishedProject(project) ? finished : unfinished;
+    group.push(project);
+  }
+  return unfinished.concat(finished);
+}
 function presentationSlideCount(){return 3+presentationProjects().length}
 function presentationBrandFooter(label='Dirección Técnica y de Estructuración'){
   return `<div class="ps-footer"><span>${esc(label)}</span><span>Instituto Nacional de Vías · INVÍAS</span></div><div class="ps-orange-line"></div>`;
@@ -547,23 +627,35 @@ function buildPresentationSlide(index){
   if(index===1){
     const active=visible.filter(p=>p.status==='En curso').length,attention=visible.filter(p=>['Bloqueado','Pendiente'].includes(p.status)).length;
     const decisions=visible.filter(p=>hasData(p.decision));
-    return `<article class="ps-summary"><div class="ps-title">Estado del portafolio</div><div class="ps-subtitle">Resumen ejecutivo · corte al ${esc(portfolioCutoff(visible[0]?.cutoff))}</div><div class="ps-kpis"><div class="ps-kpi"><span>Actividades</span><strong>${visible.length}</strong></div><div class="ps-kpi"><span>En curso</span><strong>${active}</strong></div><div class="ps-kpi"><span>Requieren atención</span><strong>${attention}</strong></div></div><div class="ps-summary-grid"><section class="ps-card"><h3>Actividades y estado</h3><div class="ps-portfolio-list">${visible.map(p=>`<div class="ps-portfolio-row"><b>${esc(portfolioName(p))}</b><span class="ps-pill ${slugStatus(p.status)}">${esc(p.status)}</span></div>`).join('')}</div></section><section class="ps-card"><h3>Decisiones prioritarias</h3>${decisions.length?decisions.slice(0,4).map(p=>`<div class="ps-decision"><b>${esc(portfolioName(p))}</b><br>${esc(p.decision)}</div>`).join(''):'<p>Sin decisiones registradas.</p>'}${decisions.length>4?`<p style="font-size:.65rem;color:#687386">${decisions.length-4} decisiones adicionales se presentan en las fichas de actividad.</p>`:''}</section></div>${presentationBrandFooter()}</article>`;
+    return `<article class="ps-summary"><div class="ps-title">Estado del portafolio</div><div class="ps-subtitle">${matrixType === 'executive' ? 'Resumen de la matriz ejecutiva' : `Resumen ejecutivo · corte al ${esc(portfolioCutoff(visible[0]?.cutoff))}`}</div><div class="ps-kpis"><div class="ps-kpi"><span>Actividades</span><strong>${visible.length}</strong></div><div class="ps-kpi"><span>En curso</span><strong>${active}</strong></div><div class="ps-kpi"><span>Requieren atención</span><strong>${attention}</strong></div></div><div class="ps-summary-grid"><section class="ps-card"><h3>Actividades y estado</h3><div class="ps-portfolio-list">${visible.map(p=>`<div class="ps-portfolio-row"><b>${esc(portfolioName(p))}</b><span class="ps-pill ${slugStatus(p.status)}">${esc(p.status)}</span></div>`).join('')}</div></section><section class="ps-card"><h3>Decisiones prioritarias</h3>${decisions.length?decisions.slice(0,4).map(p=>`<div class="ps-decision"><b>${esc(portfolioName(p))}</b><br>${esc(p.decision)}</div>`).join(''):'<p>Sin decisiones registradas.</p>'}${decisions.length>4?`<p style="font-size:.65rem;color:#687386">${decisions.length-4} decisiones adicionales se presentan en las fichas de actividad.</p>`:''}</section></div>${presentationBrandFooter()}</article>`;
   }
   if(index===visible.length+2)return `<img class="ps-template-full" src="./assets/cierre-institucional.png" alt="Cierre institucional INVÍAS">`;
   const p=visible[index-2];
   const map=projectMaps[p.projectId];
   const showMapPanel=Boolean(map?.src);
-  const mapMarkup=map?`<button type="button" class="ps-image-trigger" aria-label="Ampliar: ${esc(map.alt)}" title="Ampliar imagen"><img class="ps-project-map" src="${map.src}" alt="${esc(map.alt)}"></button><div class="ps-map-caption">${esc(map.caption)}</div>`:'';
-  return `<article class="ps-project"><div class="ps-project-head"><div><h2>${esc(presentationTitles[p.projectId] || p.name)}</h2><p>${esc(p.owner)}</p><div class="ps-executive-subtitle">Informe ejecutivo</div></div><div class="ps-score"><strong>${advanceText(p)}</strong><span>Avance reportado</span></div></div><div class="ps-project-grid ps-sketch-grid${showMapPanel ? '' : ' ps-without-map'}"><section class="ps-project-card ps-sketch-card"><div class="ps-label">Estado actual</div><p>${esc(p.current || 'Sin estado registrado.')}</p><div class="ps-label">Meta a 31 de diciembre</div><p>${esc(p.goal || 'Sin meta registrada.')}</p>${slideRisk(p)}</section>${showMapPanel ? `<section class="ps-project-card ps-map-card"><h3>${esc(map?.heading || 'Ubicación del proyecto')}</h3>${mapMarkup}</section>` : ''}</div>${presentationBrandFooter(`Actividad ${index-1} de ${visible.length}`)}</article>`;
+  const gridLayout = !showMapPanel ? ' ps-without-map' : map.fullBleed ? ' ps-sketch-grid--full-map' : '';
+  const mapHeading = map?.heading ? `<h3>${esc(map.heading)}</h3>` : '';
+  const credit=map?.credit?` · <a href="${esc(map.credit.source)}" target="_blank" rel="noopener">${esc(map.credit.author)}</a> · <a href="${esc(map.credit.licenseUrl)}" target="_blank" rel="noopener">${esc(map.credit.license)}</a>`:'';
+  const cropStyle=map?.crop ? `--map-aspect:${map.crop.width / (map.crop.height - map.crop.top)};--map-top:${-100 * map.crop.top / (map.crop.height - map.crop.top)}%` : '';
+  const mapImage=showMapPanel ? `<img class="ps-project-map${map.transparentFrame ? ' ps-project-map--transparent' : ''}" src="${map.src}" alt="${esc(map.alt)}">` : '';
+  const mapMarkup=map?`<button type="button" class="ps-image-trigger${cropStyle ? ' ps-image-trigger--cropped' : ''}" aria-label="Ampliar: ${esc(map.alt)}" title="Ampliar imagen">${cropStyle ? `<span class="ps-image-crop" style="${cropStyle}">${mapImage}</span>` : mapImage}</button><div class="ps-map-caption"${map.captionInDialog ? ' hidden' : ''}>${esc(map.caption)}${credit}</div>`:'';
+  const milestone=hasNextMilestone(p)?`<div class="ps-label">Próximo hito</div><p>${esc(p.next)}</p>`:'';
+  return `<article class="ps-project"><div class="ps-project-head"><div><h2>${esc(presentationTitles[p.projectId] || p.name)}</h2><p>${esc(p.owner)}</p><div class="ps-executive-subtitle">Informe ejecutivo</div></div><div class="ps-score"><strong>${advanceText(p)}</strong><span>Avance reportado</span></div></div><div class="ps-project-grid ps-sketch-grid${gridLayout}"><section class="ps-project-card ps-sketch-card"><div class="ps-label">Estado actual</div><p>${esc(p.current || 'Sin estado registrado.')}</p><div class="ps-label">Meta a 31 de diciembre</div><p>${esc(p.goal || 'Sin meta registrada.')}</p>${milestone}${slideRisk(p)}</section>${showMapPanel ? `<section class="ps-project-card ps-map-card${map.fullBleed ? ' ps-map-card--full' : ''}">${mapHeading}${mapMarkup}</section>` : ''}</div>${presentationBrandFooter(`Actividad ${index-1} de ${visible.length}`)}</article>`;
 }
 function fitPresentationText(){
   const slide = document.querySelector('#presentationSlide');
   const card = slide.querySelector('.ps-sketch-card');
   if(!card || !slide.clientWidth)return;
   card.style.removeProperty('--ps-body-size');
+  card.classList.remove('ps-sketch-card--compact');
   if(matchMedia('(max-width: 700px)').matches && !slide.classList.contains('ps-exporting'))return;
-  for(let size = 132; size >= 88 && card.scrollHeight > card.clientHeight + 2; size -= 4){
-    card.style.setProperty('--ps-body-size', `${size / 100}cqw`);
+  if(card.scrollHeight <= card.clientHeight + 2)return;
+  card.classList.add('ps-sketch-card--compact');
+  const body = card.querySelector('p:not(.ps-finished)');
+  const fontSize = parseFloat(getComputedStyle(body).fontSize);
+  const minimumSize = slide.clientWidth * .0088;
+  for(let size = fontSize - .25; size >= minimumSize && card.scrollHeight > card.clientHeight + 2; size -= .25){
+    card.style.setProperty('--ps-body-size', `${size}px`);
   }
 }
 function renderPresentation(){
@@ -582,17 +674,22 @@ async function capturePresentationSlides(){
   const slide=document.querySelector('#presentationSlide');
   const originalIndex=presentationIndex;
   const originalStyle=slide.getAttribute('style')||'';
-  const images=[];
+  const slides=[];
   try{
     slide.classList.add('ps-exporting');
     slide.style.width='1280px';slide.style.height='720px';slide.style.maxWidth='none';slide.style.aspectRatio='auto';
     if(document.fonts?.ready)await document.fonts.ready;
     for(let i=0;i<presentationSlideCount();i++){
       presentationIndex=i;renderPresentation();
+      const project = presentationProjects()[i-2];
+      const credit = projectMaps[project?.projectId]?.credit;
+      const attribution = credit
+        ? `${credit.title} · ${credit.author} · ${credit.source} · ${credit.license} · ${credit.licenseUrl}`
+        : '';
       await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
       await Promise.all(Array.from(slide.querySelectorAll('img'),img=>img.decode()));
       const canvas=await html2canvas(slide,{backgroundColor:'#ffffff',scale:1,useCORS:true,allowTaint:false,logging:false,width:1280,height:720,windowWidth:1280,windowHeight:720});
-      images.push(canvas.toDataURL('image/png',1));
+      slides.push({data:canvas.toDataURL('image/png',1),attribution});
     }
   }finally{
     slide.classList.remove('ps-exporting');
@@ -600,16 +697,20 @@ async function capturePresentationSlides(){
     slide.setAttribute('style',originalStyle);
     renderPresentation();
   }
-  return images;
+  return slides;
 }
 async function exportPortfolioPpt(){
   const btn=document.querySelector('#presentationExport');
   if(!window.PptxGenJS){showToast('No fue posible cargar el generador de PowerPoint.');return}
   btn.disabled=true;btn.textContent='Generando PowerPoint...';
   try{
-    const images=await capturePresentationSlides();
+    const slides=await capturePresentationSlides();
     const pptx=new PptxGenJS();pptx.layout='LAYOUT_WIDE';pptx.author='Dirección Técnica y de Estructuración - INVÍAS';pptx.company='Instituto Nacional de Vías';pptx.title='Seguimiento de proyectos estratégicos DTE';
-    images.forEach(data=>{const slide=pptx.addSlide();slide.addImage({data,x:0,y:0,w:13.333,h:7.5})});
+    for(const {data,attribution} of slides){
+      const slide=pptx.addSlide();
+      slide.addImage({data,x:0,y:0,w:13.333,h:7.5});
+      if(attribution)slide.addNotes(attribution);
+    }
     await pptx.writeFile({fileName:'Seguimiento_Actividades_Estrategicas_DTE.pptx'});
     showToast('PowerPoint generado con el mismo diseño del modo presentación.');
   }catch(err){console.error(err);showToast(`No se pudo generar el PowerPoint: ${err.message}`)}finally{btn.disabled=false;btn.textContent='Exportar PowerPoint'}
@@ -619,10 +720,15 @@ async function exportPortfolioPdf(){
   if(!window.jspdf?.jsPDF){showToast('No fue posible cargar el generador de PDF.');return}
   btn.disabled=true;btn.textContent='Generando PDF...';
   try{
-    const images=await capturePresentationSlides();
+    const slides=await capturePresentationSlides();
     const {jsPDF}=window.jspdf;
     const pdf=new jsPDF({orientation:'landscape',unit:'px',format:[1280,720],hotfixes:['px_scaling'],compress:true});
-    images.forEach((data,i)=>{if(i>0)pdf.addPage([1280,720],'landscape');pdf.addImage(data,'PNG',0,0,1280,720,undefined,'FAST')});
+    const credits = slides.map(slide=>slide.attribution).filter(Boolean);
+    if(credits.length)pdf.setProperties({subject:credits.join('\n')});
+    slides.forEach(({data},i)=>{
+      if(i>0)pdf.addPage([1280,720],'landscape');
+      pdf.addImage(data,'PNG',0,0,1280,720,undefined,'FAST');
+    });
     pdf.save('Seguimiento_Actividades_Estrategicas_DTE.pdf');
     showToast('PDF generado con el mismo diseño del modo presentación.');
   }catch(err){console.error(err);showToast(`No se pudo generar el PDF: ${err.message}`)}finally{btn.disabled=false;btn.textContent='Exportar PDF'}
@@ -637,12 +743,29 @@ function updateMetrics(){
 
 function showToast(message){const t=document.querySelector('#toast');t.textContent=message;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}
 
+function applyExcelProjects(updated,type,fileName){
+  if(!updated.length)throw new Error('No se encontraron columnas reconocibles');
+  projects=updated;
+  matrixType=type;
+  if(!projects.some(project=>project.id===selectedId))selectedId=projects[0].id;
+  updateMetrics();
+  renderList();
+  renderDetail();
+  document.querySelector('#cutoffLabel').textContent=`Archivo: ${fileName}`;
+  showToast(`${projects.length} proyectos cargados correctamente.`);
+}
+
 document.querySelector('#excelInput').addEventListener('change',async e=>{
   const file=e.target.files[0];if(!file)return;
   if(!window.XLSX){showToast('No fue posible cargar el lector de Excel.');return}
   try{
     const data=await file.arrayBuffer();const wb=XLSX.read(data,{type:'array'});const sheet=wb.Sheets[wb.SheetNames[0]];
     const matrix=XLSX.utils.sheet_to_json(sheet,{header:1,defval:''});
+    if(window.dteExecutiveMatrix.findHeader(matrix)>=0){
+      const updated=window.dteExecutiveMatrix.merge(matrix,projects);
+      applyExcelProjects(updated,'executive',file.name);
+      return;
+    }
     const headerRow=Math.max(0,matrix.findIndex(row=>row.some(cell=>String(cell).trim()==='Actividad / proyecto')));
     const rows=XLSX.utils.sheet_to_json(sheet,{range:headerRow,defval:''});
     const commitmentsSheet=wb.Sheets['Compromisos'];
@@ -656,16 +779,12 @@ document.querySelector('#excelInput').addEventListener('change',async e=>{
       comment:r.Comentarios||'',
       commitment:(commitments.find(c=>c.ID_PROYECTO===r.ID_PROYECTO)||{})['Compromiso']||r.Compromiso||r['Próxima actividad']||'',commitmentStatus:(commitments.find(c=>c.ID_PROYECTO===r.ID_PROYECTO)||{})['Estado']||r['Estado del compromiso']||''
     }));
-    if(!mapped.length)throw new Error('No se encontraron columnas reconocibles');
-    projects=mapped;selectedId=projects[0].id;updateMetrics();renderList();renderDetail();
-    const bundled=file.name==='Seguimiento_14_Actividades_Prototipo_7.xlsx';
-    document.querySelector('#cutoffLabel').textContent=bundled?'Información actualizada al 20 nov 2026':`Archivo: ${file.name}`;
-    showToast(`${projects.length} proyectos cargados correctamente.`);
+    applyExcelProjects(mapped,'full',file.name);
   }catch(err){showToast(`No se pudo leer el archivo: ${err.message}`)}
 });
 
 document.querySelector('#cutoffLabel').textContent=initialProjects.length
-  ? `${initialProjects.length} actividades · Datos de la matriz de seguimiento`
+  ? `${initialProjects.length} actividades · ${matrixType==='executive'?'Matriz ejecutiva':'Matriz de seguimiento'}`
   : 'No fue posible cargar la matriz de seguimiento';
 window.addEventListener('resize',fitPresentationText);
 
@@ -684,10 +803,15 @@ document.querySelector('#presentationSlide').addEventListener('click',event=>{
   if(!trigger)return;
   const image=trigger.querySelector('img');
   const card=trigger.closest('.ps-map-card');
+  const crop=trigger.querySelector('.ps-image-crop');
+  const frame=document.querySelector('#presentationImageFrame');
+  frame.classList.toggle('ps-image-crop',Boolean(crop));
+  frame.style.cssText=crop?.style.cssText || '';
   presentationImageFull.src=image.currentSrc || image.src;
   presentationImageFull.alt=image.alt;
   document.querySelector('#presentationImageTitle').textContent=image.alt;
-  document.querySelector('#presentationImageDescription').textContent=card.querySelector('.ps-map-caption').textContent;
+  const caption=card.querySelector('.ps-map-caption').cloneNode(true);
+  document.querySelector('#presentationImageDescription').replaceChildren(...caption.childNodes);
   presentationImageDialog.showModal();
 });
 document.querySelector('#presentationImageClose').addEventListener('click',()=>presentationImageDialog.close());
