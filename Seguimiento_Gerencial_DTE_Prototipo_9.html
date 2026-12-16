@@ -447,11 +447,11 @@ const projectMaps={
   'DTE-010':{src:'./assets/mapas/dte-010-altillanura.png',alt:'Mapa de la Transversal de la Altillanura',caption:'Puerto Gaitán–Puerto Carreño · Estado de obra a octubre de 2026',crop:{width:1280,height:720,top:127}},
   'DTE-011':{src:'./assets/mapas/dte-011-colombia-la-uribe.png',alt:'Trazado del corredor entre Colombia, Huila, y La Uribe, Meta',caption:'56,3 km de trazado referencial · Huila y Meta · © OpenStreetMap contributors'},
   'DTE-012':{src:'./assets/mapas/dte-012-puntos-criticos-bogota-villavicencio.png',alt:'Mapa de la ruta 4006, con referencia aproximada de la variante Cáqueza, quebrada Estaquecá y K58 de Guayabetal',caption:'Ruta 4006 · Tres sectores de seguimiento. Ubicación exacta de Cáqueza por validar.',crop:{width:1200,height:968,top:99}},
-  'DTE-013':{src:'./assets/mapas/dte-013-puentes-modulares.png',alt:'Plano con el puente El Boche en Boyacá, La Arenosa I en Tolima y el área de verificación en Huila',caption:'Dos cruces localizados y 12 puentes en verificación en Huila.',crop:{width:1120,height:1010,top:101}}
+  'DTE-013':{src:'./assets/mapas/dte-013-puentes-modulares.png',alt:'Plano de referencias de reportes anteriores en Boyacá, Tolima y Huila',caption:'Referencias cartográficas de reportes anteriores. Boyacá, Tolima y Huila.',crop:{width:1120,height:1010,top:101}}
 };
 
 function hasData(value){return value!==undefined&&value!==null&&String(value).trim()!==''&&!/por (definir|confirmar)|sin informaci[oó]n|no aplica/i.test(String(value))}
-function hasNextMilestone(project){return ['DTE-005','DTE-006'].includes(project.projectId) && hasData(project.next)}
+function hasNextMilestone(project){return ['DTE-005','DTE-006','DTE-013'].includes(project.projectId) && hasData(project.next)}
 function reportedAdvance(p){const v=p.progress;return v===null||v===undefined||v===''||Number.isNaN(Number(v))?null:Math.max(0,Math.min(100,Number(v)))}
 function advanceText(p){const v=reportedAdvance(p);return v===null?'—':`${Math.round(v)}%`}
 function coverage(p){
